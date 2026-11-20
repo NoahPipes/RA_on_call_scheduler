@@ -2,8 +2,8 @@
  * Phase 1 check: 16 RAs × 112 nights → print how many valid, distinct
  * schedules the engine finds.  Usage: npm run sample [-- --runs 500 --seed 1]
  */
-import { generate, validate } from '../src/index.js';
-import { makeInput } from '../test/fixtures.js';
+import { generate, validate } from '../src/index';
+import { makeInput } from '../test/fixtures';
 
 const arg = (name: string, dflt: number) => {
   const i = process.argv.indexOf(`--${name}`);

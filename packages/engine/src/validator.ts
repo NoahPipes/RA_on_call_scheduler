@@ -4,8 +4,8 @@
  * lists every broken hard rule. Used on every generated schedule, in every
  * test, and for live warnings during manual admin edits.
  */
-import { dayNumber, formatDate } from './dates.js';
-import type { Assignments, EngineInput, Violation } from './types.js';
+import { dayNumber, formatDate } from './dates';
+import type { Assignments, EngineInput, Violation } from './types';
 
 export function validate(input: EngineInput, assignments: Assignments): Violation[] {
   const v: Violation[] = [];

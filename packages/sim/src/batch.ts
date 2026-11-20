@@ -3,8 +3,8 @@
  * levels → one CSV row each, to spot where the algorithm struggles.
  */
 import { generate, type DeepPartial, type EngineSettings } from '@ra/engine';
-import { buildReport, type SimReport } from './report.js';
-import { simulate } from './simulate.js';
+import { buildReport, type SimReport } from './report';
+import { simulate } from './simulate';
 
 export type BatchConfig = {
   rasList: number[];

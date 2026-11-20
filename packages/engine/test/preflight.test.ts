@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { generate, preflight } from '../src/index.js';
-import { makeInput } from './fixtures.js';
-import { tinyInput } from './helpers.js';
+import { generate, preflight } from '../src/index';
+import { makeInput } from './fixtures';
+import { tinyInput } from './helpers';
 
 describe('pre-flight feasibility', () => {
   it('default case is feasible', () => {

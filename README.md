@@ -12,8 +12,8 @@ The full specification is in [`docs/specification.md`](docs/specification.md).
 | 2 | Simulator CLI (`packages/sim`) | ✅ done |
 | 3 | Comment rules + re-rank (`packages/comments`) | ✅ done |
 | 4 | Web app shell (`apps/web`): Next.js + Supabase login + roster | ✅ done |
-| 5 | RA preference form | next |
-| 6 | Admin generate + results | |
+| 5 | RA preference form + admin terms, settings, members | ✅ done |
+| 6 | Admin generate + results | next |
 | 7 | Simulator UI, exports, emails | |
 | 8 | Deploy + pilot | |
 

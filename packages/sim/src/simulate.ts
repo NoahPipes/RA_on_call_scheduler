@@ -33,9 +33,9 @@ import {
   type TermSettings,
   type Weekday,
 } from '@ra/engine';
-import { extraComment, joinComments, personaComment } from './comments.js';
-import { simName } from './names.js';
-import { PERSONAS, personalWeights, type Persona } from './personas.js';
+import { extraComment, joinComments, personaComment } from './comments';
+import { simName } from './names';
+import { PERSONAS, personalWeights, type Persona } from './personas';
 
 /** Simulator knobs (not term settings: these only shape the fake data). */
 export type SimKnobs = {

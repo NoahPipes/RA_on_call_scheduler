@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { countTightPairs, DEFAULT_WEIGHTS, isClumped, scoreSchedule } from '../src/index.js';
-import { compileModel } from '../src/model.js';
-import { ScheduleState } from '../src/state.js';
-import { tinyInput } from './helpers.js';
+import { countTightPairs, DEFAULT_WEIGHTS, isClumped, scoreSchedule } from '../src/index';
+import { compileModel } from '../src/model';
+import { ScheduleState } from '../src/state';
+import { tinyInput } from './helpers';
 
 // Mon Aug 24 .. Sun Sep 6 2026 (14 nights), 2 RAs → 7 shifts each.
 const input = tinyInput('2026-08-24', '2026-09-06', [

@@ -4,7 +4,7 @@
  * hasn't seen in a template. SERVER/CLI-ONLY.
  */
 import Anthropic from '@anthropic-ai/sdk';
-import { DEFAULT_PARSER_MODEL } from './llm.js';
+import { DEFAULT_PARSER_MODEL } from './llm';
 
 export type CommentWriter = { rewrite(comment: string, authorName: string): Promise<string> };
 

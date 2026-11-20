@@ -3,9 +3,9 @@
  * counters + submit validation) and the simulator (to prove fake RAs submit
  * valid forms).
  */
-import { dayNumber, formatDate } from './dates.js';
-import type { TermSettings } from './settings.js';
-import type { ISODate, Night } from './types.js';
+import { dayNumber, formatDate } from './dates';
+import type { TermSettings } from './settings';
+import type { ISODate, Night } from './types';
 
 export type PickCounts = {
   /** Exactly this many top picks. */

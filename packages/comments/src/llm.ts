@@ -7,10 +7,10 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
-import { convertRules } from './convert.js';
-import { PARSER_SYSTEM_PROMPT, parserUserMessage } from './prompt.js';
-import { LlmOutputSchema } from './schema.js';
-import type { CommentParser, ParseRequest, ParseResult } from './types.js';
+import { convertRules } from './convert';
+import { PARSER_SYSTEM_PROMPT, parserUserMessage } from './prompt';
+import { LlmOutputSchema } from './schema';
+import type { CommentParser, ParseRequest, ParseResult } from './types';
 
 export const DEFAULT_PARSER_MODEL = 'claude-opus-5-5';
 

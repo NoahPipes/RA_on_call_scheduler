@@ -4,7 +4,7 @@
  * simulator can test comment scoring before (and independently of) any LLM.
  */
 import { addDays, formatDate, type ISODate, type Rng, type Rule, type RuleStrength, type Weekday } from '@ra/engine';
-import type { Persona } from './personas.js';
+import type { Persona } from './personas';
 
 export type TemplatedComment = { text: string; rules: Rule[] };
 

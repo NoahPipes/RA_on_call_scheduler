@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { validate } from '../src/index.js';
-import type { Assignments } from '../src/index.js';
-import { tinyInput } from './helpers.js';
+import { validate } from '../src/index';
+import type { Assignments } from '../src/index';
+import { tinyInput } from './helpers';
 
 // Mon Aug 24 .. Sun Aug 30: 7 nights (Thu/Fri/Sat = 27,28,29). 2 RAs: 3 or 4 shifts, 1 or 2 weekend.
 const base = tinyInput(

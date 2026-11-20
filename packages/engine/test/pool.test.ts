@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SchedulePool, signature } from '../src/pool.js';
+import { SchedulePool, signature } from '../src/pool';
 
 const sig = (xs: number[]) => Int32Array.from(xs);
 

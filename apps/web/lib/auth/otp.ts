@@ -34,8 +34,8 @@ export async function requestSignInCode(rawEmail: string, deps: OtpDeps): Promis
   const email = normalizeEmail(rawEmail);
   if (!email) return 'invalid_email';
 
-  const { data: user } = await deps.admin.from('users').select('id, active').eq('email', email).maybeSingle();
-  if (!user || !user.active) return 'not_on_roster';
+  const { data: user } = await deps.admin.from('users').select('id, active, is_fake').eq('email', email).maybeSingle();
+  if (!user || !user.active || user.is_fake) return 'not_on_roster';
 
   const since = new Date(now.getTime() - 3_600_000).toISOString();
   const { count } = await deps.admin

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dateRange, dayNumber, formatDate, fromDayNumber, isValidISODate, weekdayOf } from '../src/index.js';
+import { addDays, dateRange, dayNumber, formatDate, fromDayNumber, isValidISODate, weekdayOf } from '../src/index';
 
 describe('dates', () => {
   it('round-trips day numbers', () => {

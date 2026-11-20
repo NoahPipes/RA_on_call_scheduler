@@ -1,5 +1,5 @@
-import { buildNights, defaultTermSettings, withDefaults } from '../src/index.js';
-import type { DeepPartial, EngineInput, EngineSettings, NightOverride, RaInput } from '../src/index.js';
+import { buildNights, defaultTermSettings, withDefaults } from '../src/index';
+import type { DeepPartial, EngineInput, EngineSettings, NightOverride, RaInput } from '../src/index';
 
 /** Tiny hand-written inputs for unit tests. */
 export function tinyInput(

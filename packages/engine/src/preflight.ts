@@ -2,10 +2,10 @@
  * Pre-flight feasibility check (spec section 3). Runs before generating and
  * returns plain-English problems the admin can act on.
  */
-import { formatDate } from './dates.js';
-import { compileModel, PREF_BLACKOUT, type Model } from './model.js';
-import { computeCapacity } from './quotas.js';
-import type { EngineInput, FeasibilityReport } from './types.js';
+import { formatDate } from './dates';
+import { compileModel, PREF_BLACKOUT, type Model } from './model';
+import { computeCapacity } from './quotas';
+import type { EngineInput, FeasibilityReport } from './types';
 
 export function preflight(input: EngineInput): FeasibilityReport {
   return preflightModel(compileModel(input));

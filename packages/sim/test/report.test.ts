@@ -1,6 +1,6 @@
 import { generate } from '@ra/engine';
 import { describe, expect, it } from 'vitest';
-import { batchCells, buildReport, CSV_COLUMNS, DEFAULT_BATCH, formatReport, runCell, simulate, summaryTable, toCsv } from '../src/index.js';
+import { batchCells, buildReport, CSV_COLUMNS, DEFAULT_BATCH, formatReport, runCell, simulate, summaryTable, toCsv } from '../src/index';
 
 describe('report', () => {
   const sim = simulate({ ras: 16, seed: 42, contention: 0.6, engine: { maxRuns: 30 } });

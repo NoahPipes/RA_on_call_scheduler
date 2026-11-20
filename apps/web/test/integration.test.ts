@@ -278,6 +278,25 @@ d('against local Supabase', () => {
       expect(second.error?.message).toMatch(/duplicate key|unique/);
     });
 
+    it('RAs mark their own form submitted only while the term is open', async () => {
+      const aaronId = await userId(mail('aaron'));
+      const r = await aaron.rpc('set_submitted', { t: termId, submitted: true });
+      expect(r.error).toBeNull();
+      expect((await admin.from('term_members').select('submitted_at').eq('term_id', termId).eq('user_id', aaronId).single()).data!.submitted_at).not.toBeNull();
+      await adminUser.from('terms').update({ status: 'generating' }).eq('id', termId);
+      expect((await aaron.rpc('set_submitted', { t: termId, submitted: false })).error?.message).toMatch(/closed/);
+      await adminUser.from('terms').update({ status: 'collecting' }).eq('id', termId);
+      // term_roster gives names to members, nothing to outsiders
+      expect((await aaron.rpc('term_roster', { t: termId })).data).toHaveLength(2);
+    });
+
+    it('fake (simulator) users can never get a code', async () => {
+      const email = mail('fake');
+      await addToRoster(admin, [{ email, firstName: 'Fake', lastName: '' }]);
+      await admin.from('users').update({ is_fake: true }).eq('email', email);
+      expect(await requestSignInCode(email, { admin, auth: anonClient() })).toBe('not_on_roster');
+    });
+
     it('RAs cannot touch sign-in bookkeeping', async () => {
       expect((await aaron.from('otp_requests').select('*')).data ?? []).toEqual([]);
       expect((await aaron.from('otp_requests').insert({ email: 'x@y.z' })).error).not.toBeNull();

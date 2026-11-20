@@ -1,5 +1,5 @@
 /** Timezone-safe calendar-date helpers. All math is done on UTC day numbers. */
-import type { ISODate, Weekday } from './types.js';
+import type { ISODate, Weekday } from './types';
 
 const MS_PER_DAY = 86_400_000;
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})$/;

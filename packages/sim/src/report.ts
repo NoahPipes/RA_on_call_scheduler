@@ -1,7 +1,7 @@
 /** Simulation report (spec 10.3): computed as data, then formatted for the terminal. */
 import { formatDate, type EngineOutput } from '@ra/engine';
-import { PERSONA_LABELS, PERSONAS, type Persona } from './personas.js';
-import type { Simulation } from './simulate.js';
+import { PERSONA_LABELS, PERSONAS, type Persona } from './personas';
+import type { Simulation } from './simulate';
 
 export type RaRow = {
   name: string;

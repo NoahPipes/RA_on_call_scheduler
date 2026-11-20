@@ -1,6 +1,6 @@
 import { generate } from '@ra/engine';
 import { describe, expect, it } from 'vitest';
-import { buildReport, compareRules, formatReport, ruleKey, simulate } from '../src/index.js';
+import { buildReport, compareRules, formatReport, ruleKey, simulate } from '../src/index';
 
 describe('phase 3 "done when": simulated comments shift rankings in the expected direction', () => {
   it('re-ranking picks schedules that satisfy comments better, at little base-score cost', () => {

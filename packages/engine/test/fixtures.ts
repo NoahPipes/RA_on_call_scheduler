@@ -2,8 +2,8 @@
  * Simple random-input builder for tests (the realistic persona-based
  * simulator is packages/sim, phase 2).
  */
-import { addDays, buildNights, createRng, defaultTermSettings, withDefaults } from '../src/index.js';
-import type { DeepPartial, EngineInput, EngineSettings, NightOverride, RaInput } from '../src/index.js';
+import { addDays, buildNights, createRng, defaultTermSettings, withDefaults } from '../src/index';
+import type { DeepPartial, EngineInput, EngineSettings, NightOverride, RaInput } from '../src/index';
 
 export type FixtureOptions = {
   ras: number;

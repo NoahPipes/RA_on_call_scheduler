@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildNights, defaultTermSettings } from '../src/index.js';
+import { buildNights, defaultTermSettings } from '../src/index';
 
 describe('buildNights', () => {
   const term = defaultTermSettings('2026-08-24', '2026-12-13'); // 16 weeks

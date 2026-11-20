@@ -1,13 +1,13 @@
-export * from './types.js';
-export * from './settings.js';
-export * from './dates.js';
-export { buildNights } from './nights.js';
-export { preflight } from './preflight.js';
-export { validate } from './validator.js';
-export { scoreSchedule, countTightPairs, isClumped } from './score.js';
-export { generate, ScheduleGenerator, type Progress, type GenerateOptions } from './generate.js';
-export { createRng, mixSeed, type Rng } from './rng.js';
-export { pickCounts, checkSubmission, type PickCounts, type Submission, type SubmissionCheck } from './submission.js';
+export * from './types';
+export * from './settings';
+export * from './dates';
+export { buildNights } from './nights';
+export { preflight } from './preflight';
+export { validate } from './validator';
+export { scoreSchedule, countTightPairs, isClumped } from './score';
+export { generate, ScheduleGenerator, type Progress, type GenerateOptions } from './generate';
+export { createRng, mixSeed, type Rng } from './rng';
+export { pickCounts, checkSubmission, type PickCounts, type Submission, type SubmissionCheck } from './submission';
 export {
   RULE_TYPES,
   ruleSatisfaction,
@@ -23,4 +23,4 @@ export {
   type RuleContext,
   type RuleValidationContext,
   type RuleValidation,
-} from './rules.js';
+} from './rules';

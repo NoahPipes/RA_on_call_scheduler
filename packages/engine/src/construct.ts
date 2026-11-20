@@ -2,10 +2,10 @@
  * Construction: randomized "hardest nights first" greedy with limited
  * backtracking (spec section 5.2).
  */
-import { PREF_BACKUP, PREF_TOP, type Model } from './model.js';
-import type { Quotas } from './quotas.js';
-import type { Rng } from './rng.js';
-import { ScheduleState } from './state.js';
+import { PREF_BACKUP, PREF_TOP, type Model } from './model';
+import type { Quotas } from './quotas';
+import type { Rng } from './rng';
+import { ScheduleState } from './state';
 
 type Frame = { n: number; cands: number[]; idx: number };
 

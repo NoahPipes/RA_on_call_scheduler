@@ -3,8 +3,8 @@
  * validation of rules coming from a parser or the admin's dropdowns, and
  * human-readable descriptions. No AI here: an LLM only *suggests* rules.
  */
-import { dayNumber, formatDate, isValidISODate, WEEKDAY_NAMES } from './dates.js';
-import type { Assignments, EngineInput, ISODate, RaId, Rule, RuleResultData, RuleStrength, Weekday, Weights } from './types.js';
+import { dayNumber, formatDate, isValidISODate, WEEKDAY_NAMES } from './dates';
+import type { Assignments, EngineInput, ISODate, RaId, Rule, RuleResultData, RuleStrength, Weekday, Weights } from './types';
 
 export const RULE_TYPES = [
   'prefer_weekday',

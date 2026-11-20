@@ -2,8 +2,8 @@
  * Compiles an EngineInput into dense, index-based arrays for speed.
  * Internal to the engine; nothing outside should depend on this shape.
  */
-import { dayNumber } from './dates.js';
-import type { EngineInput, EngineSettings, Night, RaInput } from './types.js';
+import { dayNumber } from './dates';
+import type { EngineInput, EngineSettings, Night, RaInput } from './types';
 
 export const PREF_NEUTRAL = 0;
 export const PREF_TOP = 1;

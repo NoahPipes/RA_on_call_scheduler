@@ -8,7 +8,7 @@
 const { chromium, devices } = require('playwright');
 const BASE = 'http://localhost:3000';
 const MAIL = 'http://127.0.0.1:54324';
-const SHOTS = require('node:path').join(__dirname, '../../docs/screenshots');
+const SHOTS = require('node:path').join(__dirname, '../../../docs/screenshots');
 const ADMIN = process.env.E2E_ADMIN_EMAIL || 'noah.demo@example.test';
 const ra = `riley.${Date.now().toString(36)}@example.test`;
 

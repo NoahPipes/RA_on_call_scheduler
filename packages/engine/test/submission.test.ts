@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildNights, checkSubmission, defaultTermSettings, pickCounts } from '../src/index.js';
+import { buildNights, checkSubmission, defaultTermSettings, pickCounts } from '../src/index';
 
 const term = defaultTermSettings('2026-08-24', '2026-12-13');
 const nights = buildNights({ ...term, excludedDates: ['2026-11-26'] });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { compileModel } from '../src/model.js';
-import { chooseQuotas, computeCapacity } from '../src/quotas.js';
-import { createRng } from '../src/rng.js';
-import { makeInput } from './fixtures.js';
+import { compileModel } from '../src/model';
+import { chooseQuotas, computeCapacity } from '../src/quotas';
+import { createRng } from '../src/rng';
+import { makeInput } from './fixtures';
 
 function quotasFor(ras: number, weeks = 16, extraDays = 0, pins: string[] = []) {
   const m = compileModel(makeInput({ ras, weeks, extraDays, settings: { extraShiftPins: pins } }));

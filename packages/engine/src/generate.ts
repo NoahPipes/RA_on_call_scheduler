@@ -6,19 +6,19 @@
  * progress and honour a cancel button between slices. generate() is the
  * simple all-at-once version used by tests and the CLI.
  */
-import { construct } from './construct.js';
-import { improve } from './improve.js';
-import { compileModel, type Model } from './model.js';
-import { nightsDiffering, SchedulePool, signature } from './pool.js';
-import { preflightModel } from './preflight.js';
-import { chooseQuotas, computeCapacity, type QuotaCapacity } from './quotas.js';
-import { createRng, mixSeed } from './rng.js';
-import { scoreComments } from './rules.js';
-import { scoreSchedule } from './score.js';
-import { ScheduleState } from './state.js';
-import type { EngineInput, EngineOutput, FeasibilityReport, ScheduleResult } from './types.js';
-import { validate } from './validator.js';
-import { clone } from './settings.js';
+import { construct } from './construct';
+import { improve } from './improve';
+import { compileModel, type Model } from './model';
+import { nightsDiffering, SchedulePool, signature } from './pool';
+import { preflightModel } from './preflight';
+import { chooseQuotas, computeCapacity, type QuotaCapacity } from './quotas';
+import { createRng, mixSeed } from './rng';
+import { scoreComments } from './rules';
+import { scoreSchedule } from './score';
+import { ScheduleState } from './state';
+import type { EngineInput, EngineOutput, FeasibilityReport, ScheduleResult } from './types';
+import { validate } from './validator';
+import { clone } from './settings';
 
 export type GenerateOptions = {
   /** Clock in ms; injectable for tests. Defaults to Date.now. */

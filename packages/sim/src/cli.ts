@@ -11,11 +11,11 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { ScheduleGenerator, type DeepPartial, type EngineSettings } from '@ra/engine';
-import { batchCells, DEFAULT_BATCH, runCell, summaryTable, toCsv, type BatchConfig, type BatchRow } from './batch.js';
+import { batchCells, DEFAULT_BATCH, runCell, summaryTable, toCsv, type BatchConfig, type BatchRow } from './batch';
 import { createLlmCommentWriter, createLlmParser } from '@ra/comments';
-import { compareRules, type Agreement } from './agreement.js';
-import { buildReport, formatReport } from './report.js';
-import { simulate, type Simulation } from './simulate.js';
+import { compareRules, type Agreement } from './agreement';
+import { buildReport, formatReport } from './report';
+import { simulate, type Simulation } from './simulate';
 
 const HELP = `RA On-Call Simulator
 

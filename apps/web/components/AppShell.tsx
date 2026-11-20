@@ -12,9 +12,14 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             {user.role === 'admin' && (
-              <Link href="/admin/roster" className="rounded-lg px-3 py-2 hover:bg-white/10">
-                Roster
-              </Link>
+              <>
+                <Link href="/admin/terms" className="rounded-lg px-3 py-2 hover:bg-white/10">
+                  Terms
+                </Link>
+                <Link href="/admin/roster" className="rounded-lg px-3 py-2 hover:bg-white/10">
+                  Roster
+                </Link>
+              </>
             )}
             <form action="/auth/signout" method="post">
               <button className="rounded-lg px-3 py-2 hover:bg-white/10">Sign out</button>

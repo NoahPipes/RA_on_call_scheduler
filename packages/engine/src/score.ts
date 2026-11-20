@@ -3,8 +3,8 @@
  * function so the fast incremental scorer used in local search and the
  * public scoreSchedule() can never disagree.
  */
-import { dayNumber } from './dates.js';
-import type { Assignments, EngineInput, RaStats, ScoreBreakdown, Weights } from './types.js';
+import { dayNumber } from './dates';
+import type { Assignments, EngineInput, RaStats, ScoreBreakdown, Weights } from './types';
 
 /** Number of pairs of shifts exactly `k` days apart. `days` must be sorted. */
 export function countTightPairs(days: readonly number[], k: number): number {

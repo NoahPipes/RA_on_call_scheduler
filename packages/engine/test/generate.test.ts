@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { generate, ScheduleGenerator, validate } from '../src/index.js';
-import type { EngineOutput } from '../src/index.js';
-import { makeInput, type FixtureOptions } from './fixtures.js';
+import { generate, ScheduleGenerator, validate } from '../src/index';
+import type { EngineOutput } from '../src/index';
+import { makeInput, type FixtureOptions } from './fixtures';
 
 function expectAllValid(input: ReturnType<typeof makeInput>, out: EngineOutput) {
   expect(out.feasibility.problems).toEqual([]);

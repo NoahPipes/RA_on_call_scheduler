@@ -9,7 +9,7 @@ import {
   PARSER_SYSTEM_PROMPT,
   type LlmRule,
   type ParseRequest,
-} from '../src/index.js';
+} from '../src/index';
 
 const roster = [
   { id: 'u1', firstName: 'Noah', lastName: 'Pipes' },

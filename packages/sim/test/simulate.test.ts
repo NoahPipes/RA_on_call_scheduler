@@ -1,6 +1,6 @@
 import { dayNumber, preflight, weekdayOf } from '@ra/engine';
 import { describe, expect, it } from 'vitest';
-import { simulate } from '../src/index.js';
+import { simulate } from '../src/index';
 
 describe('simulate: fake RAs', () => {
   it('is deterministic for a seed', () => {

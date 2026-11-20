@@ -1,4 +1,4 @@
-import type { CommentParser } from './types.js';
+import type { CommentParser } from './types';
 
 /**
  * No-AI fallback (spec 6.2): the Comments page opens with empty rules and the

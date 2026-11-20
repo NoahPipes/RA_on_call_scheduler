@@ -7,9 +7,9 @@
  *  - chain: A gives X to B, B gives Y to C, C gives Z to A
  *  - transfer: A gives X to B (moves an extra shift between RAs; counts must stay in bounds)
  */
-import { PREF_BACKUP, PREF_TOP, type Model } from './model.js';
-import type { Rng } from './rng.js';
-import type { ScheduleState } from './state.js';
+import { PREF_BACKUP, PREF_TOP, type Model } from './model';
+import type { Rng } from './rng';
+import type { ScheduleState } from './state';
 
 type Change = { n: number; from: number; to: number };
 

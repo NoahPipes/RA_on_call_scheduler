@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { dayNumber, describeRule, generate, ruleSatisfaction, ruleStatus, scoreComments, spreadScore, validateRule, DEFAULT_WEIGHTS } from '../src/index.js';
-import type { Rule, RuleContext } from '../src/index.js';
-import { makeInput } from './fixtures.js';
-import { tinyInput } from './helpers.js';
+import { dayNumber, describeRule, generate, ruleSatisfaction, ruleStatus, scoreComments, spreadScore, validateRule, DEFAULT_WEIGHTS } from '../src/index';
+import type { Rule, RuleContext } from '../src/index';
+import { makeInput } from './fixtures';
+import { tinyInput } from './helpers';
 
 // Term: Mon Aug 24 .. Sun Sep 20 2026 (28 nights). Thu/Fri/Sat are weekend.
 const START = dayNumber('2026-08-24');

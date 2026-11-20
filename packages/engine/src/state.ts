@@ -1,8 +1,8 @@
 /** Mutable schedule used while building and improving one run. Internal. */
-import { PREF_BACKUP, PREF_TOP, type Model } from './model.js';
-import type { Quotas } from './quotas.js';
-import { countTightPairs, fairnessPenalty, isClumped, raLocalScore } from './score.js';
-import type { Assignments } from './types.js';
+import { PREF_BACKUP, PREF_TOP, type Model } from './model';
+import type { Quotas } from './quotas';
+import { countTightPairs, fairnessPenalty, isClumped, raLocalScore } from './score';
+import type { Assignments } from './types';
 
 export class ScheduleState {
   readonly m: Model;

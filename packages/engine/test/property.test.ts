@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { addDays, buildNights, defaultTermSettings, ScheduleGenerator, validate, withDefaults } from '../src/index.js';
-import type { EngineInput } from '../src/index.js';
+import { addDays, buildNights, defaultTermSettings, ScheduleGenerator, validate, withDefaults } from '../src/index';
+import type { EngineInput } from '../src/index';
 
 /** Random (possibly infeasible) inputs: RA counts, ranges, blackouts, 2-RA nights, locks, forbids. */
 const inputArb = fc

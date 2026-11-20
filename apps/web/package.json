@@ -23,6 +23,9 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
+    "@ra/comments": "*",
+    "@ra/engine": "*",
+    "@ra/sim": "*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "next": "^16.4.6",

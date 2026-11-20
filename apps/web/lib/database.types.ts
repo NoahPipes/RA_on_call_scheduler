@@ -185,14 +185,14 @@ isOneToOne: false
                   ]
                 },"users": {
                   Row: {
-                    "active": boolean,"created_at": string,"email": string,"first_name": string,"id": string,"last_name": string,"role": Database["public"]['Enums']["user_role"]
+                    "active": boolean,"created_at": string,"email": string,"first_name": string,"id": string,"is_fake": boolean,"last_name": string,"role": Database["public"]['Enums']["user_role"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"email": string,"first_name": string,"id": string,"last_name"?: string,"role"?: Database["public"]['Enums']["user_role"]
+                    "active"?: boolean,"created_at"?: string,"email": string,"first_name": string,"id": string,"is_fake"?: boolean,"last_name"?: string,"role"?: Database["public"]['Enums']["user_role"]
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"role"?: Database["public"]['Enums']["user_role"]
+                    "active"?: boolean,"created_at"?: string,"email"?: string,"first_name"?: string,"id"?: string,"is_fake"?: boolean,"last_name"?: string,"role"?: Database["public"]['Enums']["user_role"]
                   }
                   Relationships: [
                     
@@ -217,6 +217,14 @@ isOneToOne: false
                            },
 "roster_names":
 { Args: Record<PropertyKey, never>; Returns: {
+              "first_name": string,"id": string,"last_name": string
+            }[]
+                           },
+"set_submitted":
+{ Args: { "submitted": boolean,"t": string }; Returns: string
+                           },
+"term_roster":
+{ Args: { "t": string }; Returns: {
               "first_name": string,"id": string,"last_name": string
             }[]
                            }

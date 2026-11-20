@@ -12,8 +12,8 @@
  * then RAs with more top picks of that kind, plus seeded random noise so
  * different runs try different people (the best resulting schedule wins).
  */
-import { availableNights, maxGapFit, type Model } from './model.js';
-import type { Rng } from './rng.js';
+import { availableNights, maxGapFit, type Model } from './model';
+import type { Rng } from './rng';
 
 export type Quotas = {
   weekend: Int32Array;

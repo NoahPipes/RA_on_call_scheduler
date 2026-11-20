@@ -4,8 +4,8 @@
  * validateRule. Anything invalid becomes note_only (spec 6.2 step 2).
  */
 import { validateRule, type Rule, type Weekday } from '@ra/engine';
-import type { LlmRule } from './schema.js';
-import type { ParseRequest, RosterEntry } from './types.js';
+import type { LlmRule } from './schema';
+import type { ParseRequest, RosterEntry } from './types';
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const STRENGTH = { weak: 1, medium: 2, strong: 3 } as const;

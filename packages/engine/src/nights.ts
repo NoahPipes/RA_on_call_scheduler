@@ -1,7 +1,7 @@
 /** Expand term settings + per-night overrides into the engine's night list. */
-import { dateRange, dayNumber, weekdayOf } from './dates.js';
-import type { NightOverride, TermSettings } from './settings.js';
-import type { Night } from './types.js';
+import { dateRange, dayNumber, weekdayOf } from './dates';
+import type { NightOverride, TermSettings } from './settings';
+import type { Night } from './types';
 
 export function buildNights(
   term: Pick<TermSettings, 'startDate' | 'endDate' | 'excludedDates' | 'defaultRequired' | 'weekendWeekdays'>,

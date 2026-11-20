@@ -3,7 +3,7 @@
  * default is a field here, so the admin can edit it per term (it is stored in
  * terms.settings as JSON) and it is snapshotted with every run.
  */
-import type { EngineSettings, ISODate, RaId, Weekday, Weights } from './types.js';
+import type { EngineSettings, ISODate, RaId, Weekday, Weights } from './types';
 
 export const DEFAULT_WEIGHTS: Weights = {
   topPick: 10,
