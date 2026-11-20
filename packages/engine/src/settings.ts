@@ -118,14 +118,19 @@ export type DeepPartial<T> = {
 
 /** Fill any missing fields from the defaults (handy for tests, CLI and older stored settings). */
 export function withDefaults(partial: DeepPartial<EngineSettings> = {}): EngineSettings {
-  const d = clone(DEFAULT_ENGINE_SETTINGS);
+  return mergeSettings(DEFAULT_ENGINE_SETTINGS, partial);
+}
+
+/** Apply a partial patch on top of complete settings (nested groups are merged, not replaced). */
+export function mergeSettings(base: EngineSettings, patch: DeepPartial<EngineSettings> = {}): EngineSettings {
+  const d = clone(base);
   return {
     ...d,
-    ...stripUndefined(partial),
-    weights: { ...d.weights, ...stripUndefined(partial.weights ?? {}) },
-    construction: { ...d.construction, ...stripUndefined(partial.construction ?? {}) },
-    localSearch: { ...d.localSearch, ...stripUndefined(partial.localSearch ?? {}) },
-    extraShiftPins: (partial.extraShiftPins as RaId[] | undefined) ?? d.extraShiftPins,
+    ...stripUndefined(patch),
+    weights: { ...d.weights, ...stripUndefined(patch.weights ?? {}) },
+    construction: { ...d.construction, ...stripUndefined(patch.construction ?? {}) },
+    localSearch: { ...d.localSearch, ...stripUndefined(patch.localSearch ?? {}) },
+    extraShiftPins: (patch.extraShiftPins as RaId[] | undefined) ?? d.extraShiftPins,
   } as EngineSettings;
 }
 

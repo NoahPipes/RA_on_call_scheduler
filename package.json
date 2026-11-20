@@ -9,7 +9,8 @@
   "scripts": {
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "sample": "npm run sample -w @ra/engine"
+    "sample": "npm run sample -w @ra/engine",
+    "sim": "npm run -s sim -w @ra/sim --"
   },
   "engines": {
     "node": ">=20"

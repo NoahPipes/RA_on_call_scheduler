@@ -1,0 +1,7 @@
+{
+  "//": "Everything except the CLI must run in a browser too (phase 7 simulator page): no DOM, no Node types.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": [], "lib": ["ES2022"], "noEmit": true },
+  "include": ["src"],
+  "exclude": ["src/cli.ts"]
+}
