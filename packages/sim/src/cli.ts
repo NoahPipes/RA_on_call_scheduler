@@ -12,8 +12,10 @@ import { parseArgs } from 'node:util';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { ScheduleGenerator, type DeepPartial, type EngineSettings } from '@ra/engine';
 import { batchCells, DEFAULT_BATCH, runCell, summaryTable, toCsv, type BatchConfig, type BatchRow } from './batch.js';
+import { createLlmCommentWriter, createLlmParser } from '@ra/comments';
+import { compareRules, type Agreement } from './agreement.js';
 import { buildReport, formatReport } from './report.js';
-import { simulate } from './simulate.js';
+import { simulate, type Simulation } from './simulate.js';
 
 const HELP = `RA On-Call Simulator
 
@@ -28,7 +30,12 @@ Single simulation:
     --runs N           generator run count (default: term setting, 5000)
     --ms N             generator time budget in ms (default: term setting, 30000)
     --details          print a per-RA table
-    --no-rules         don't attach the comments' rules
+    --no-rules         don't attach any comment rules
+    --parser P         where comment rules come from: intended (default; the rules each
+                       template expresses), none (no rules), or llm (parse the comment
+                       text with the AI parser; needs ANTHROPIC_API_KEY)
+    --llm-comments     have the AI rewrite each templated comment in natural wording,
+                       then parse it with the AI parser (needs ANTHROPIC_API_KEY)
     --save-input FILE  write the engine input (JSON) to FILE
     --save-output FILE write the engine output (JSON) to FILE
 
@@ -61,13 +68,66 @@ function engineOverrides(runs?: number, ms?: number, seed?: number): DeepPartial
   return e;
 }
 
-function single(args: string[]): void {
+/** Replace each fake RA's rules with what a parser makes of their comment text. */
+async function applyParser(sim: Simulation, mode: 'none' | 'llm', rewrite: boolean): Promise<Agreement | null> {
+  if (mode === 'none') {
+    for (const ra of sim.input.ras) ra.rules = [];
+    return null;
+  }
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw new Error('--parser llm / --llm-comments need ANTHROPIC_API_KEY set in your terminal (see packages/comments/README.md).');
+  }
+  const parser = createLlmParser({ model: process.env.COMMENT_PARSER_MODEL || undefined });
+  const writer = rewrite ? createLlmCommentWriter({ model: process.env.COMMENT_PARSER_MODEL || undefined }) : null;
+  const roster = sim.ras.map((r) => ({ id: r.id, firstName: r.firstName, lastName: r.lastName }));
+  const withComments = sim.ras.filter((r) => r.comment);
+  console.error(`Parsing ${withComments.length} comments with the AI parser…`);
+  const pairs = await mapLimit(withComments, 4, async (ra) => {
+    if (writer) ra.comment = await writer.rewrite(ra.comment!, ra.firstName);
+    const res = await parser.parse({
+      comment: ra.comment!, authorId: ra.id, roster, termStart: sim.term.startDate, termEnd: sim.term.endDate,
+    });
+    for (const issue of res.issues) console.error(`  ! ${ra.firstName}: ${issue}`);
+    sim.input.ras.find((r) => r.id === ra.id)!.rules = res.rules;
+    return { who: ra.firstName, intended: ra.intendedRules, parsed: res.rules };
+  });
+  for (const ra of sim.input.ras) if (!sim.ras.find((r) => r.id === ra.id)?.comment) ra.rules = [];
+  return compareRules(pairs);
+}
+
+async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await fn(items[i]!);
+      }
+    }),
+  );
+  return out;
+}
+
+function formatAgreement(a: Agreement): string {
+  const pc = (x: number, n: number) => (n ? `${Math.round((100 * x) / n)}%` : '-');
+  const L = [
+    '',
+    `AI parser vs. intended rules: recovered ${a.recovered}/${a.intended} (${pc(a.recovered, a.intended)}), ` +
+      `strength matched ${a.strengthMatched}/${a.recovered} (${pc(a.strengthMatched, a.recovered)}), ${a.extra} extra rule(s)`,
+  ];
+  for (const m of a.missedExamples) L.push(`  missed: ${m}`);
+  return L.join('\n');
+}
+
+async function single(args: string[]): Promise<void> {
   const { values: v } = parseArgs({
     args,
     options: {
       ras: { type: 'string' }, weeks: { type: 'string' }, days: { type: 'string' }, start: { type: 'string' },
       contention: { type: 'string' }, seed: { type: 'string' }, runs: { type: 'string' }, ms: { type: 'string' },
-      details: { type: 'boolean' }, 'no-rules': { type: 'boolean' },
+      details: { type: 'boolean' }, 'no-rules': { type: 'boolean' }, parser: { type: 'string' },
+      'llm-comments': { type: 'boolean' },
       'save-input': { type: 'string' }, 'save-output': { type: 'string' }, help: { type: 'boolean', short: 'h' },
     },
   });
@@ -83,6 +143,10 @@ function single(args: string[]): void {
     attachRules: !v['no-rules'],
     engine: engineOverrides(num(v.runs, 'runs'), num(v.ms, 'ms'), seed),
   });
+  const parserMode = v['llm-comments'] ? 'llm' : (v.parser ?? 'intended');
+  if (!['intended', 'none', 'llm'].includes(parserMode)) throw new Error('--parser must be intended, none or llm');
+  const agreement =
+    parserMode === 'intended' || v['no-rules'] ? null : await applyParser(sim, parserMode as 'none' | 'llm', !!v['llm-comments']);
   if (v['save-input']) writeFileSync(userPath(v['save-input']), JSON.stringify(sim.input, null, 2));
 
   const g = new ScheduleGenerator(sim.input);
@@ -97,6 +161,7 @@ function single(args: string[]): void {
   const out = g.result();
   if (v['save-output']) writeFileSync(userPath(v['save-output']), JSON.stringify(out, null, 2));
   console.log(formatReport(buildReport(sim, out), { details: v.details }));
+  if (agreement) console.log(formatAgreement(agreement));
   if (g.invalidRuns > 0) {
     console.error(`\nENGINE BUG: ${g.invalidRuns} runs produced a schedule that failed validation.`);
     process.exitCode = 1;
@@ -169,7 +234,7 @@ function workerMain(): void {
 if (!isMainThread) workerMain();
 else {
   const [first, ...rest] = process.argv.slice(2);
-  const run = first === 'batch' ? batch(rest) : Promise.resolve(single(process.argv.slice(2)));
+  const run = first === 'batch' ? batch(rest) : single(process.argv.slice(2));
   run.catch((e: unknown) => {
     console.error(e instanceof Error ? e.message : e);
     process.exitCode = 1;

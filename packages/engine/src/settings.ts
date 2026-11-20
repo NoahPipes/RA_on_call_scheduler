@@ -16,6 +16,8 @@ export const DEFAULT_WEIGHTS: Weights = {
   clumpWindowDays: 7,
   clumpMinShifts: 3,
   commentMultiplier: 6,
+  ruleMetAt: 0.75,
+  ruleMissedBelow: 0.25,
 };
 
 export const DEFAULT_ENGINE_SETTINGS: EngineSettings = {

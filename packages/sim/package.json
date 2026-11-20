@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.src.json && tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@ra/comments": "*",
     "@ra/engine": "*"
   },
   "devDependencies": {

@@ -76,6 +76,10 @@ export type Weights = {
   clumpMinShifts: number;
   /** Comment score = Σ satisfaction × strength × commentMultiplier. */
   commentMultiplier: number;
+  /** A comment rule counts as "met" (green) at or above this satisfaction. */
+  ruleMetAt: number;
+  /** ...and "missed" (red) below this; in between is "partly met" (amber). */
+  ruleMissedBelow: number;
 };
 
 /** Tuning for "hardest nights first" construction (section 5.2). */
@@ -174,6 +178,22 @@ export type ScheduleResult = {
   perRa: Record<RaId, RaStats>;
   /** Index of the run that produced it (for reproducibility / debugging). */
   runIndex: number;
+  /** 1-based rank by base score alone (before comment re-ranking). */
+  baseRank: number;
+  /** One entry per scored (non-note) comment rule. */
+  ruleResults: RuleResultData[];
+  rulesMet: number;
+  rulesPartial: number;
+  rulesMissed: number;
+};
+
+export type RuleResultData = {
+  raId: RaId;
+  ruleIndex: number;
+  rule: Rule;
+  satisfaction: number;
+  status: 'met' | 'partial' | 'missed';
+  points: number;
 };
 
 export type FeasibilityReport = {

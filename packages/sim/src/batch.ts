@@ -51,6 +51,7 @@ export const CSV_COLUMNS = [
   'ras', 'contention', 'seed', 'nights', 'feasible', 'problem', 'submissions_invalid',
   'runs', 'failed_runs', 'duration_ms', 'pool', 'shortlist', 'diversity_pct',
   'best_score', 'top_pct', 'avg_tops_per_ra', 'min_tops', 'backup_pct', 'neutral_pct', 'comment_rules',
+  'rules_met_pct', 'rules_partial_pct', 'rules_missed_pct', 'winner_base_rank', 'rules_met_without_comments',
 ] as const;
 
 export function csvRow(row: BatchRow): string {
@@ -62,6 +63,10 @@ export function csvRow(row: BatchRow): string {
     r.runs, r.failedRuns, Math.round(r.durationMs), r.poolSize, r.shortlistSize, p(r.diversity),
     b ? b.score.toFixed(0) : '', p(b?.topPct), b ? b.avgTopsPerRa.toFixed(2) : '', b?.minTops ?? '', p(b?.backupPct),
     p(b?.neutralPct), r.commentRules,
+    ...(r.comments && r.comments.rules > 0
+      ? [p(r.comments.met / r.comments.rules), p(r.comments.partial / r.comments.rules), p(r.comments.missed / r.comments.rules),
+         r.comments.winnerBaseRank, r.comments.metWithoutComments]
+      : ['', '', '', r.comments?.winnerBaseRank ?? '', '']),
   ];
   return values.map(csvEscape).join(',');
 }

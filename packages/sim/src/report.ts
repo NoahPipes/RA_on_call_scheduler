@@ -13,6 +13,24 @@ export type RaRow = {
   neutrals: number;
   extra: boolean;
   comment: string | null;
+  rulesMet: number;
+  rulesTotal: number;
+};
+
+export type CommentEffect = {
+  rules: number;
+  met: number;
+  partial: number;
+  missed: number;
+  /** Rank the winning schedule had by base score alone (1 = comments didn't change the pick). */
+  winnerBaseRank: number;
+  /** Comment points of the winner vs. the best-by-base-score schedule. */
+  commentPointsWinner: number;
+  commentPointsBaseBest: number;
+  /** Rules met by the best-by-base-score schedule (what you'd get without comments). */
+  metWithoutComments: number;
+  /** Base-score points given up to satisfy comments. */
+  baseCost: number;
 };
 
 export type SimReport = {
@@ -53,6 +71,7 @@ export type SimReport = {
   shortlistScoreRange: [number, number] | null;
   byPersona: { persona: Persona; ras: number; avgTopPct: number }[];
   commentRules: number;
+  comments: CommentEffect | null;
   rows: RaRow[];
 };
 
@@ -72,6 +91,8 @@ export function buildReport(sim: Simulation, out: EngineOutput): SimReport {
       neutrals: s?.neutrals ?? 0,
       extra: s?.extraShift ?? false,
       comment: r.comment,
+      rulesMet: best?.ruleResults.filter((x) => x.raId === r.id && x.status === 'met').length ?? 0,
+      rulesTotal: best?.ruleResults.filter((x) => x.raId === r.id).length ?? 0,
     };
   });
 
@@ -101,6 +122,21 @@ export function buildReport(sim: Simulation, out: EngineOutput): SimReport {
   });
 
   const scores = out.schedules.map((s) => s.totalScore);
+  const baseBest = out.schedules.find((s) => s.baseRank === 1);
+  const comments: CommentEffect | null =
+    best && baseBest
+      ? {
+          rules: best.ruleResults.length,
+          met: best.rulesMet,
+          partial: best.rulesPartial,
+          missed: best.rulesMissed,
+          winnerBaseRank: best.baseRank,
+          commentPointsWinner: best.commentScore,
+          commentPointsBaseBest: baseBest.commentScore,
+          metWithoutComments: baseBest.rulesMet,
+          baseCost: baseBest.baseScore - best.baseScore,
+        }
+      : null;
   return {
     ras: sim.ras.length,
     nights: sim.nights.length,
@@ -126,6 +162,7 @@ export function buildReport(sim: Simulation, out: EngineOutput): SimReport {
     shortlistScoreRange: scores.length ? [Math.min(...scores), Math.max(...scores)] : null,
     byPersona,
     commentRules: sim.input.ras.reduce((a, r) => a + r.rules.filter((x) => x.type !== 'note_only').length, 0),
+    comments,
     rows,
   };
 }
@@ -174,7 +211,22 @@ export function formatReport(r: SimReport, opts: { details?: boolean } = {}): st
   L.push(`  Backups granted:    ${pct(b.backupPct)} of shifts`);
   L.push(`  Neutral nights:     ${pct(b.neutralPct)} of shifts`);
   if (b.extraShiftNames.length) L.push(`  Extra shift:        ${b.extraShiftNames.join(', ')}`);
-  L.push(`  Comment rules:      ${r.commentRules} attached; met / partly met / missed is reported from phase 3`);
+  const c = r.comments;
+  if (c && c.rules > 0) {
+    L.push(
+      `  Comment rules:      ${pct(c.met / c.rules)} fully met · ${pct(c.partial / c.rules)} partly met · ` +
+        `${pct(c.missed / c.rules)} missed (${c.rules} rules)`,
+    );
+    L.push(
+      c.winnerBaseRank === 1
+        ? `  Comment re-rank:    the best base-score schedule also scored best on comments`
+        : `  Comment re-rank:    moved #${c.winnerBaseRank} (by base score) to the top: rules met ` +
+            `${c.metWithoutComments} → ${c.met}, comment points ${c.commentPointsBaseBest.toFixed(0)} → ` +
+            `${c.commentPointsWinner.toFixed(0)}, base score −${c.baseCost.toFixed(0)}`,
+    );
+  } else {
+    L.push('  Comment rules:      none');
+  }
   L.push('');
   L.push('Top-pick rate by persona:');
   for (const p of r.byPersona) {
@@ -182,12 +234,12 @@ export function formatReport(r: SimReport, opts: { details?: boolean } = {}): st
   }
   if (opts.details) {
     L.push('');
-    L.push('Name        Persona          Shifts  Wknd  Top  Backup  Neutral  Comment');
+    L.push('Name        Persona          Shifts  Wknd  Top  Backup  Neutral  Rules  Comment');
     for (const row of r.rows) {
       L.push(
         `${row.name.padEnd(11)} ${PERSONA_LABELS[row.persona].padEnd(16)} ${String(row.shifts).padStart(4)}${row.extra ? '*' : ' '}` +
           ` ${String(row.weekend).padStart(5)} ${String(row.tops).padStart(4)} ${String(row.backups).padStart(7)}` +
-          ` ${String(row.neutrals).padStart(8)}  ${row.comment ?? ''}`,
+          ` ${String(row.neutrals).padStart(8)}  ${(row.rulesTotal ? `${row.rulesMet}/${row.rulesTotal}` : '').padEnd(5)}  ${row.comment ?? ''}`,
       );
     }
     if (r.rows.some((x) => x.extra)) L.push('* carries an extra shift');

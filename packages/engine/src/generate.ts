@@ -13,6 +13,7 @@ import { nightsDiffering, SchedulePool, signature } from './pool.js';
 import { preflightModel } from './preflight.js';
 import { chooseQuotas, computeCapacity, type QuotaCapacity } from './quotas.js';
 import { createRng, mixSeed } from './rng.js';
+import { scoreComments } from './rules.js';
 import { scoreSchedule } from './score.js';
 import { ScheduleState } from './state.js';
 import type { EngineInput, EngineOutput, FeasibilityReport, ScheduleResult } from './types.js';
@@ -130,20 +131,27 @@ export class ScheduleGenerator {
     const shortlist = entries.slice(0, size);
     const helper = new ScheduleState(this.m, { weekend: new Int32Array(0), weekday: new Int32Array(0) });
 
-    const schedules: ScheduleResult[] = shortlist.map((e) => {
+    // Shortlist is chosen by base score; comments then re-rank it (spec 5.1 steps 6–7).
+    const schedules: ScheduleResult[] = shortlist.map((e, i) => {
       const assignments = helper.toAssignments(e.data.snapshot);
       const { breakdown, perRa } = scoreSchedule(this.input, assignments);
+      const c = scoreComments(this.input, assignments);
       return {
         assignments,
         baseScore: breakdown.total,
-        commentScore: 0, // comment rules are applied in phase 3
-        totalScore: breakdown.total,
+        commentScore: c.commentScore,
+        totalScore: breakdown.total + c.commentScore,
         breakdown,
         perRa,
         runIndex: e.data.runIndex,
+        baseRank: i + 1,
+        ruleResults: c.results,
+        rulesMet: c.met,
+        rulesPartial: c.partial,
+        rulesMissed: c.missed,
       };
     });
-    schedules.sort((a, b) => b.totalScore - a.totalScore || a.runIndex - b.runIndex);
+    schedules.sort((a, b) => b.totalScore - a.totalScore || a.baseRank - b.baseRank);
 
     let pairs = 0;
     let diffSum = 0;

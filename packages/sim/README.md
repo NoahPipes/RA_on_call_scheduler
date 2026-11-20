@@ -41,8 +41,14 @@ can open in Excel / Google Sheets.
   want them and many black them out.
 - **Blackouts:** 10–20 per RA (the term settings), about half in 3–5 day blocks.
 - **Comments** come from templates and carry the rules they're meant to
-  express (as if the admin approved them). Phase 3 scores those rules and
-  adds the optional LLM-written comment mode.
+  express (as if the admin approved them). The report shows how many rules
+  the chosen schedule fully met / partly met / missed, and whether the comment
+  re-rank changed which schedule won.
+- **`--parser none`** drops all rules (to compare); **`--parser llm`** parses the
+  comment text with the AI parser and reports how many intended rules it
+  recovered; **`--llm-comments`** has the AI rewrite each comment in natural
+  wording first. Both AI options need `ANTHROPIC_API_KEY` (see
+  `packages/comments/README.md`).
 - Fake RAs use names from a fixed list (Aaron, Maya, Jordan, …) and
   `@sim.invalid` emails, a reserved domain that can never receive mail.
 

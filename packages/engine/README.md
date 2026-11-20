@@ -39,7 +39,21 @@ hard-codes them; the web app will store `TermSettings` as `terms.settings` JSON.
 3. **Construct** (`construct.ts`) – hardest night first, ranked candidates, limited backtracking.
 4. **Improve** (`improve.ts`) – swaps, weekend-safe swaps, 3-way chains, transfers; simulated annealing.
 5. **Validate → score → pool** (`validator.ts`, `score.ts`, `pool.ts`).
-6. **Rank + shortlist** (`generate.ts`). Comment re-ranking arrives in phase 3.
+6. **Rank + shortlist** (`generate.ts`) by base score, then **re-rank** the
+   shortlist by base + comment score (`rules.ts`). Each schedule records its
+   `baseRank`, per-rule results, and met / partly met / missed counts.
+
+## Comment rules (`rules.ts`, spec §6)
+
+- `scoreComments(input, assignments)`: Σ satisfaction (0–1) × strength × `commentMultiplier` (6).
+- A rule is **met** at ≥ `ruleMetAt` (0.75), **missed** below `ruleMissedBelow` (0.25), else partly met. Both are weights.
+- Weekday rules are measured against the shifts that *could* fall on those
+  days: an RA who prefers Wednesdays but must work 3 weekend nights is fully
+  satisfied when all their weeknights are Wednesdays.
+- `spread_out` = closeness to perfectly evenly spaced positions across the term;
+  `bunch_up` = 1 − that.
+- `validateRule` turns anything invalid (unknown type, name not on the roster,
+  dates outside the term) into `note_only`; `describeRule` gives the admin text.
 
 ## Design decisions (where the spec left room)
 
