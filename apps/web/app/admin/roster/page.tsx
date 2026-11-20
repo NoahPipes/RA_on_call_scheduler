@@ -9,6 +9,7 @@ export default async function RosterPage() {
   const { data: users } = await supabase
     .from('users')
     .select('id, email, first_name, last_name, role, active')
+    .eq('is_fake', false)
     .order('active', { ascending: false })
     .order('first_name');
   const list = users ?? [];

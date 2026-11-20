@@ -14,8 +14,8 @@ The full specification is in [`docs/specification.md`](docs/specification.md).
 | 4 | Web app shell (`apps/web`): Next.js + Supabase login + roster | ✅ done |
 | 5 | RA preference form + admin terms, settings, members | ✅ done |
 | 6 | Admin generate + results | ✅ done |
-| 7 | Simulator UI, exports, emails | next |
-| 8 | Deploy + pilot | |
+| 7 | Simulator UI, exports, emails, RA schedule views | ✅ done |
+| 8 | Deploy + pilot | next |
 
 ## Requirements
 

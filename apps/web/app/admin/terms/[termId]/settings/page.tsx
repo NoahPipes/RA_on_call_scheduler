@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { loadMembers, loadOverrides, loadTerm } from '@/lib/term/load';
 import { nightsOf, termSettingsOf } from '@/lib/term/settings';
 import { NightEditor } from './NightEditor';
+import { DeleteTerm } from './DeleteTerm';
 import { SettingsForm } from './SettingsForm';
 
 export default async function SettingsPage({ params }: { params: Promise<{ termId: string }> }) {
@@ -26,6 +27,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ termI
         weekendWeekdays={settings.weekendWeekdays}
         people={people}
       />
+      <DeleteTerm termId={termId} name={term.name} sandbox={term.is_sandbox} />
     </div>
   );
 }

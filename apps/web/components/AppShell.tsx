@@ -19,6 +19,9 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
                 <Link href="/admin/roster" className="rounded-lg px-3 py-2 hover:bg-white/10">
                   Roster
                 </Link>
+                <Link href="/admin/simulator" className="hidden rounded-lg px-3 py-2 hover:bg-white/10 sm:inline">
+                  Simulator
+                </Link>
               </>
             )}
             <form action="/auth/signout" method="post">

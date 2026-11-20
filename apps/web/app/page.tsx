@@ -55,6 +55,12 @@ export default async function Home() {
             <p className="mt-1 text-sm text-slate-600">Create terms, settings, submissions, comments, generate and publish.</p>
           </Link>
         )}
+        {user.role === 'admin' && (
+          <a href="/admin/simulator" className={`${card} block hover:ring-2 hover:ring-brand`}>
+            <h2 className="font-semibold">Simulator →</h2>
+            <p className="mt-1 text-sm text-slate-600">Try the scheduler with fake RAs.</p>
+          </a>
+        )}
       </div>
     </AppShell>
   );
