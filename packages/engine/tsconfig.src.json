@@ -1,0 +1,10 @@
+{
+  "//": "Engine source must compile with NO DOM and NO Node types: keeps it free of web/database/runtime code.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [],
+    "lib": ["ES2022"],
+    "noEmit": true
+  },
+  "include": ["src"]
+}

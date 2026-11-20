@@ -1,0 +1,17 @@
+{
+  "name": "ra-on-call-scheduler",
+  "private": true,
+  "version": "0.0.0",
+  "description": "RA on-call shift scheduler (monorepo)",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "sample": "npm run sample -w @ra/engine"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
