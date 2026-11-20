@@ -6,7 +6,7 @@ import { isSessionTooOld } from '@/lib/auth/session-age';
 import { publicEnv } from '@/lib/env';
 
 /** Paths anyone can open without signing in. */
-const PUBLIC_PATHS = ['/login', '/auth/signout'];
+const PUBLIC_PATHS = ['/login', '/auth/signout', '/api/health'];
 
 /**
  * Runs before every page: refreshes the Supabase session cookies, ends

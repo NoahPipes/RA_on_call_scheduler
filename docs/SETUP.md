@@ -1,8 +1,9 @@
-# Setup guide (Phase 4)
+# Setup guide
 
 This walks you through everything you do **by hand**: creating the Supabase
 project, connecting the app to it, making yourself the first admin, and
-testing sign-in on your phone. Vercel comes in Phase 8.
+testing sign-in on your phone. Putting it on the internet with Vercel is in
+[`DEPLOY.md`](DEPLOY.md).
 
 > Supabase sometimes renames menu items. If a label below doesn't match
 > exactly, look for the closest one in the same section; the settings
@@ -50,17 +51,24 @@ npm install
 
 ### B2. Create the tables and security rules
 
-The whole database setup is one file: `supabase/migrations/20261120000000_init.sql`.
+The database setup is in `supabase/migrations/`. There are **two files**; run them **in order**, once each:
+
+1. `20261120000000_init.sql` (tables + security rules)
+2. `20261121000000_submissions.sql` (submit/draft status, simulator support)
+
+For each file:
 
 1. In the Supabase dashboard, open **SQL Editor** (left sidebar) → **New query**.
-2. Open `supabase/migrations/20261120000000_init.sql` from the repo in any text
-   editor, select everything, copy, and paste it into the SQL Editor.
+2. Open the file from the repo in any text editor, select everything, copy, and
+   paste it into the SQL Editor.
 3. Click **Run**. You should see *"Success. No rows returned."*
-4. Check: **Table Editor** should now list `users`, `terms`, `term_members`,
-   `night_overrides`, `preferences`, `comments`, `runs`, `schedules`, `otp_requests`.
 
-> Run this file **once**. Running it twice gives "already exists" errors. That's
-> harmless but means it was already done.
+Check: **Table Editor** should list `users`, `terms`, `term_members`,
+`night_overrides`, `preferences`, `comments`, `runs`, `schedules`, `otp_requests`.
+
+> If a future update adds another file to `supabase/migrations/`, run just the
+> new file the same way. Running a file twice gives "already exists" errors;
+> that's harmless and just means it was already done.
 
 ### B3. Sign-in settings
 

@@ -1,59 +1,69 @@
-# RA On-Call Shift Scheduler
+# RA On-Call Scheduler
 
 A free, mobile-friendly web app where RAs submit night preferences and an admin
 generates several fair on-call schedules, ranks them, and publishes one.
+Login is an emailed 6-digit code; only emails on the admin's roster can sign in.
 The full specification is in [`docs/specification.md`](docs/specification.md).
+
+## Start here
+
+1. [`docs/SETUP.md`](docs/SETUP.md): create the Supabase project, email domain, first admin, test on your phone.
+2. [`docs/DEPLOY.md`](docs/DEPLOY.md): put it on the internet with Vercel (free).
+3. [`docs/PILOT.md`](docs/PILOT.md): practice term with a few volunteers.
 
 ## Build status
 
 | Phase | What | Status |
 | --- | --- | --- |
-| 1 | Engine package (`packages/engine`) | ✅ done |
-| 2 | Simulator CLI (`packages/sim`) | ✅ done |
-| 3 | Comment rules + re-rank (`packages/comments`) | ✅ done |
-| 4 | Web app shell (`apps/web`): Next.js + Supabase login + roster | ✅ done |
-| 5 | RA preference form + admin terms, settings, members | ✅ done |
-| 6 | Admin generate + results | ✅ done |
-| 7 | Simulator UI, exports, emails, RA schedule views | ✅ done |
-| 8 | Deploy + pilot | next |
+| 1 | Engine package (`packages/engine`) | ✅ |
+| 2 | Simulator CLI (`packages/sim`) | ✅ |
+| 3 | Comment rules + re-rank (`packages/comments`) | ✅ |
+| 4 | Web app shell: login restricted to the roster, roster page, database + RLS | ✅ |
+| 5 | RA preference form; admin terms, settings, members | ✅ |
+| 6 | Submissions heatmap, comments review, generate (Web Worker), results, compare, edit, publish | ✅ |
+| 7 | Simulator page, CSV / print / .ics exports, emails, RA schedule views | ✅ |
+| 8 | Deploy + pilot | ✅ code and guides; the deploy and pilot are steps for you |
 
-## Requirements
+## How it's used
 
-- Node.js 20 or newer (`node -v` to check). Install from <https://nodejs.org> (pick the "LTS" version).
+**Admin:** Roster (add RAs) → Terms → New term → Settings (dates, rules, nights)
+→ status *Collecting* → Export → *Send invites* → watch **Submissions** →
+review **Comments** → status *Generating* → **Generate** → **Results** (open,
+compare, edit) → **Publish** → Export → *Announce*.
 
-## Web app
-
-Follow [`docs/SETUP.md`](docs/SETUP.md) to create the Supabase project, then:
-
-```bash
-npm run create-admin -- --email you@umsystem.edu --first Noah --last Pipes
-npm run dev          # http://localhost:3000
-```
-
-## Quick start (engine and simulator)
-
-```bash
-npm install          # once, from the repo root
-npm test             # runs every package's tests
-npm run typecheck    # TypeScript checks
-npm run sample       # 16 RAs × 112 nights → prints 10+ valid schedules
-npm run sim -- --ras 16 --weeks 16 --contention 0.6 --seed 42   # simulator report (~30 s)
-npm run sim -- batch # 100 simulations → batch-results.csv (a few minutes)
-```
-
-See [`packages/sim/README.md`](packages/sim/README.md) for all simulator options and
-[`packages/comments/README.md`](packages/comments/README.md) for getting an Anthropic API key.
-
-`npm run sample` accepts options, e.g. `npm run sample -- --ras 15 --runs 2000 --seed 7`.
+**RA:** sign in with the emailed code → *Enter my preferences* (tap days on the
+calendar, add a comment, Submit) → after publishing, *See the schedule* and
+*Add to calendar*.
 
 ## Layout
 
 ```
-packages/engine   Pure TypeScript scheduling engine (no web/database code)
-packages/sim      Fake-RA simulator, terminal report, batch CSV
-packages/comments Comment parsers: AI (server-only, needs ANTHROPIC_API_KEY) and no-AI
-apps/web          Next.js web app (login, roster; more each phase)
-supabase/         Database schema + Row Level Security (migrations), local config
-docs/SETUP.md     Step-by-step setup for Supabase, email, and phone testing
-docs/             Specification
+packages/engine    Scheduling algorithm: pure TypeScript, no web/database code
+packages/sim       Fake-RA simulator, terminal report, batch CSV
+packages/comments  Comment parsers: AI (server-only) and no-AI
+apps/web           Next.js app (deployed to Vercel)
+supabase/          Database migrations (tables + Row Level Security), local config
+docs/              Setup, deploy, pilot guides; spec; screenshots
 ```
+
+## Developer commands
+
+```bash
+npm install
+npm test                 # all packages (web integration tests run if local Supabase is up)
+npm run typecheck
+npm run dev              # web app on http://localhost:3000 (needs apps/web/.env.local)
+npm run sim -- --ras 16 --weeks 16 --contention 0.6 --seed 42
+npm run sim -- batch     # 100 simulations → batch-results.csv
+npm run db:start         # local Supabase in Docker (optional; see SETUP.md)
+```
+
+Browser smoke tests (local Supabase + a running production build):
+`node apps/web/e2e/smoke.cjs`, then `phase5.cjs`, `phase6.cjs`, `phase7.cjs`.
+
+## Security
+
+The Supabase secret key and the Anthropic key are only read in server code
+(`server-only` modules); the build output is checked to contain neither.
+Row Level Security limits RAs to their own preferences and comments, and to the
+published schedule. Fake simulator RAs can never sign in or receive email.
