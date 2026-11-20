@@ -13,8 +13,8 @@ The full specification is in [`docs/specification.md`](docs/specification.md).
 | 3 | Comment rules + re-rank (`packages/comments`) | ✅ done |
 | 4 | Web app shell (`apps/web`): Next.js + Supabase login + roster | ✅ done |
 | 5 | RA preference form + admin terms, settings, members | ✅ done |
-| 6 | Admin generate + results | next |
-| 7 | Simulator UI, exports, emails | |
+| 6 | Admin generate + results | ✅ done |
+| 7 | Simulator UI, exports, emails | next |
 | 8 | Deploy + pilot | |
 
 ## Requirements

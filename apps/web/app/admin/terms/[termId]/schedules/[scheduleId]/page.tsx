@@ -1,0 +1,38 @@
+import type { Assignments, EngineInput } from '@ra/engine';
+import { notFound } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { ScheduleView } from './ScheduleView';
+
+async function loadSchedule(db: Awaited<ReturnType<typeof createClient>>, id: string) {
+  const { data } = await db
+    .from('schedules')
+    .select('id, rank, is_published, assignments, term_id, runs!inner(settings_snapshot)')
+    .eq('id', id)
+    .maybeSingle();
+  if (!data) return null;
+  const input = (data.runs.settings_snapshot as { input?: EngineInput }).input;
+  return input ? { id: data.id, rank: data.rank, published: data.is_published, termId: data.term_id, assignments: data.assignments as Assignments, input } : null;
+}
+
+export default async function SchedulePage({ params, searchParams }: { params: Promise<{ termId: string; scheduleId: string }>; searchParams: Promise<{ compare?: string }> }) {
+  const { termId, scheduleId } = await params;
+  const { compare } = await searchParams;
+  const db = await createClient();
+  const s = await loadSchedule(db, scheduleId);
+  if (!s || s.termId !== termId) notFound();
+  const other = compare ? await loadSchedule(db, compare) : null;
+  const { data: names } = await db.rpc('term_roster', { t: termId });
+  const fullNames = Object.fromEntries((names ?? []).map((n) => [n.id, `${n.first_name} ${n.last_name}`.trim()]));
+  return (
+    <ScheduleView
+      termId={termId}
+      scheduleId={s.id}
+      rank={s.rank}
+      published={s.published}
+      input={s.input}
+      initial={s.assignments}
+      compare={other ? { id: other.id, rank: other.rank, assignments: other.assignments } : null}
+      fullNames={fullNames}
+    />
+  );
+}
