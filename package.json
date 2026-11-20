@@ -4,15 +4,24 @@
   "version": "0.0.0",
   "description": "RA on-call shift scheduler (monorepo)",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "sample": "npm run sample -w @ra/engine",
-    "sim": "npm run -s sim -w @ra/sim --"
+    "sim": "npm run -s sim -w @ra/sim --",
+    "dev": "npm run dev -w @ra/web",
+    "create-admin": "npm run create-admin -w @ra/web --",
+    "db:start": "supabase start -x studio,realtime,storage-api,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "supabase": "^3.2.0"
   }
 }

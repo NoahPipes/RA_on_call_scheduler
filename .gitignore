@@ -9,3 +9,5 @@ coverage/
 .DS_Store
 .vercel/
 batch-results.csv
+next-env.d.ts
+*.tsbuildinfo

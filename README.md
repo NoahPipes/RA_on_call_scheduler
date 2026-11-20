@@ -11,8 +11,8 @@ The full specification is in [`docs/specification.md`](docs/specification.md).
 | 1 | Engine package (`packages/engine`) | ✅ done |
 | 2 | Simulator CLI (`packages/sim`) | ✅ done |
 | 3 | Comment rules + re-rank (`packages/comments`) | ✅ done |
-| 4 | Web app shell (Next.js + Supabase login + roster) | next |
-| 5 | RA preference form | |
+| 4 | Web app shell (`apps/web`): Next.js + Supabase login + roster | ✅ done |
+| 5 | RA preference form | next |
 | 6 | Admin generate + results | |
 | 7 | Simulator UI, exports, emails | |
 | 8 | Deploy + pilot | |
@@ -21,7 +21,16 @@ The full specification is in [`docs/specification.md`](docs/specification.md).
 
 - Node.js 20 or newer (`node -v` to check). Install from <https://nodejs.org> (pick the "LTS" version).
 
-## Quick start
+## Web app
+
+Follow [`docs/SETUP.md`](docs/SETUP.md) to create the Supabase project, then:
+
+```bash
+npm run create-admin -- --email you@umsystem.edu --first Noah --last Pipes
+npm run dev          # http://localhost:3000
+```
+
+## Quick start (engine and simulator)
 
 ```bash
 npm install          # once, from the repo root
@@ -43,5 +52,8 @@ See [`packages/sim/README.md`](packages/sim/README.md) for all simulator options
 packages/engine   Pure TypeScript scheduling engine (no web/database code)
 packages/sim      Fake-RA simulator, terminal report, batch CSV
 packages/comments Comment parsers: AI (server-only, needs ANTHROPIC_API_KEY) and no-AI
+apps/web          Next.js web app (login, roster; more each phase)
+supabase/         Database schema + Row Level Security (migrations), local config
+docs/SETUP.md     Step-by-step setup for Supabase, email, and phone testing
 docs/             Specification
 ```
