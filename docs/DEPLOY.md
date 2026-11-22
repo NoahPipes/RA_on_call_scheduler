@@ -65,7 +65,7 @@ If you haven't already done it against this Supabase project (SETUP B5), run
 on your laptop, with `apps/web/.env.local` pointing at the project:
 
 ```bash
-npm run create-admin -- --email your.name@umsystem.edu --first Noah --last Pipes
+npm run create-admin
 ```
 
 ## 5. Check it works

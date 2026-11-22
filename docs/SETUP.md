@@ -115,13 +115,44 @@ are sent to browsers. (The app refuses to start if you do.)
 
 ### B5. Make yourself the first admin
 
-From the repo folder (use your real email):
+From the repo folder, run:
 
 ```bash
-npm run create-admin -- --email your.name@umsystem.edu --first Noah --last Pipes
+npm run create-admin
 ```
 
-You should see *"… is now an active admin."*
+It asks for your email, first name and last name; type each and press Enter.
+(Use the email you'll sign in with.) You should see
+*"✓ … is now an active admin."* It's safe to run again.
+
+Before adding you, it checks your settings and database and tells you exactly
+what's wrong if something isn't set up:
+
+| Message | What to do |
+| --- | --- |
+| *Couldn't find …/apps/web/.env.local* | Step B4. The file must be in `apps/web/` and named exactly `.env.local`. On Windows, turn on *View → File name extensions* in Explorer to make sure it isn't `.env.local.txt`. |
+| *… is missing in apps/web/.env.local* | Fill in that line (no spaces around `=`). |
+| *Supabase rejected SUPABASE_SECRET_KEY* or *contains the publishable key* | Copy the **Secret** key (`sb_secret_…`) again. |
+| *Couldn't reach …* | Check the Project URL; check the project isn't paused in the dashboard. |
+| *The database tables are missing* / *second database file has not been run* | Step B2. |
+| *Node.js … is too old* | Install the LTS version from nodejs.org and open a new terminal. |
+| `'tsx' is not recognized` / `Cannot find module` | Run `npm install` in the repo folder first. |
+
+**No-terminal alternative** (if the command still won't work):
+
+1. Supabase dashboard → **Authentication → Users → Add user → Create new user**.
+   Enter your email and any password (it's never used), tick **Auto Confirm
+   User**, and click **Create user**.
+2. **SQL Editor → New query**, paste this with *your* email and name, and click **Run**:
+
+```sql
+insert into public.users (id, email, first_name, last_name, role)
+select id, lower(email), 'Noah', 'Pipes', 'admin'
+from auth.users where lower(email) = lower('your.name@umsystem.edu');
+```
+
+   It should say *"Success. 1 row affected"*. (If it says 0 rows, the email
+   doesn't match the user you created in step 1.)
 
 ### B6. Run it and sign in
 

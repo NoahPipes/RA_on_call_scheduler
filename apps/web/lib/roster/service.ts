@@ -24,25 +24,43 @@ export async function addToRoster(admin: Db, entries: RosterEntry[]): Promise<Ad
       continue;
     }
     const { data: created, error } = await admin.auth.admin.createUser({ email: e.email, email_confirm: true });
-    if (error || !created.user) {
+    let authId = created?.user?.id;
+    let adopted = false;
+    if (error?.code === 'email_exists' || /already (been )?registered/i.test(error?.message ?? '')) {
+      // A login already exists (e.g. made by hand in the Supabase dashboard): reuse it.
+      authId = await findAuthUserId(admin, e.email);
+      adopted = !!authId;
+    }
+    if (!authId) {
       out.failed.push(`${e.email}: ${error?.message ?? 'could not create login'}`);
       continue;
     }
     const { error: insertError } = await admin.from('users').insert({
-      id: created.user.id,
+      id: authId,
       email: e.email,
       first_name: e.firstName || e.email.split('@')[0]!,
       last_name: e.lastName,
       role: 'ra',
     });
     if (insertError) {
-      await admin.auth.admin.deleteUser(created.user.id);
+      if (!adopted) await admin.auth.admin.deleteUser(authId);
       out.failed.push(`${e.email}: ${insertError.message}`);
       continue;
     }
     out.added.push(e.email);
   }
   return out;
+}
+
+async function findAuthUserId(admin: Db, email: string): Promise<string | undefined> {
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) return undefined;
+    const hit = data.users.find((u) => u.email?.toLowerCase() === email);
+    if (hit) return hit.id;
+    if (data.users.length < 200) return undefined;
+  }
+  return undefined;
 }
 
 export async function setActive(admin: Db, userId: string, active: boolean): Promise<void> {
