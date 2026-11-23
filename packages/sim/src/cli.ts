@@ -161,7 +161,7 @@ async function single(args: string[]): Promise<void> {
   while (g.step(250)) {
     const p = g.progress;
     const bar = '█'.repeat(Math.round(p.fraction * 30)).padEnd(30, '░');
-    const line = `${bar} ${String(Math.round(p.fraction * 100)).padStart(3)}%  runs ${p.runs}  pool ${p.poolSize}  best ${p.bestScore ?? '-'}`;
+    const line = `${bar} ${String(Math.round(p.fraction * 100)).padStart(3)}%  runs ${p.runs}  pool ${p.poolSize}  best ${p.live ? p.live.bestTotal.toFixed(0) : '-'}`;
     if (tty) process.stderr.write(`\r${line}`);
   }
   if (tty) process.stderr.write('\r'.padEnd(90) + '\r');

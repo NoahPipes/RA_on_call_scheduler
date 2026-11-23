@@ -9,7 +9,7 @@ self.onmessage = (e: MessageEvent<{ type: 'start'; opts: SimOptions } | { type: 
     const g = new ScheduleGenerator(sim.input);
     const tick = () => {
       const more = g.step(150);
-      self.postMessage({ type: 'progress', fraction: g.progress.fraction, runs: g.progress.runs });
+      self.postMessage({ type: 'progress', progress: g.progress });
       if (more) setTimeout(tick, 0);
       else self.postMessage({ type: 'done', text: formatReport(buildReport(sim, g.result()), { details: true }) });
     };

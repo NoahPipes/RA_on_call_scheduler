@@ -35,6 +35,13 @@ On a term's **Settings** tab (or when creating a term, via *Start from an academ
 
 The simulator (page and `npm run sim -- --preset mizzou-fall-2026 --double-first-game`) uses the same settings. Results → *What each RA got* shows every RA's nights as top pick / backup / neutral / blacked out.
 
+## Signing in without email, pilots, feedback
+
+- **Access codes** (Roster page): a one-time code or link for any RA, valid for a few days, works once. They sign in with email + code, or by opening the link. No email is sent, so it doesn't use your email limits.
+- **Pilot mode** (term → Members tab): a few real RAs plus fake RAs filling the rest, using the term's own calendar and pick counts.
+- **Feedback**: a "Send feedback" link on every page; admins read it under Feedback.
+- **Live statistics** while generating: the best score (base + comments, exactly what Results will rank first), schedules found, top-pick share, a best-score chart, and the spread of kept schedules.
+
 ## How it's used
 
 **Admin:** Roster (add RAs) → Terms → New term → Settings (dates, rules, nights)

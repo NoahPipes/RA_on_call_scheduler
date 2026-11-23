@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: 'Submit on-call night preferences and see the schedule.',
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#1f4e79' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#000000' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

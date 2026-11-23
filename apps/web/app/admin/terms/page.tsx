@@ -21,7 +21,7 @@ export default async function TermsPage() {
       <ul className="space-y-3">
         {(terms ?? []).map((t) => (
           <li key={t.id}>
-            <Link href={`/admin/terms/${t.id}/settings`} className={`${card} block hover:ring-2 hover:ring-brand`}>
+            <Link href={`/admin/terms/${t.id}/settings`} className={`${card} block hover:ring-2 hover:ring-gold`}>
               <p className="font-semibold">
                 {t.name} {t.is_sandbox && <span className="ml-2 rounded bg-purple-100 px-2 py-0.5 text-xs text-purple-800">Sandbox</span>}
               </p>

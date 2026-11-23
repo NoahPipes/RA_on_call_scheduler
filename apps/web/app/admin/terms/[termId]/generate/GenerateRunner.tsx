@@ -3,6 +3,7 @@
 import { preflight, type EngineInput, type EngineOutput, type Progress, type TermSettings } from '@ra/engine';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { LiveStats } from '@/components/LiveStats';
 import { btnPrimary, btnSecondary, card, input as inputCls } from '@/components/ui';
 import { saveGeneratorSettingsAction, saveRunAction } from '../run-actions';
 
@@ -150,11 +151,9 @@ export function GenerateRunner({ termId, baseInput, generator, status, unsubmitt
         {progress && (
           <div className="mt-4">
             <div className="h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={Math.round(progress.fraction * 100)}>
-              <div className="h-full bg-brand transition-all" style={{ width: `${Math.round(progress.fraction * 100)}%` }} />
+              <div className="h-full bg-gold transition-all" style={{ width: `${Math.round(progress.fraction * 100)}%` }} />
             </div>
-            <p className="mt-2 text-sm text-slate-600">
-              {progress.runs} runs · {progress.poolSize} distinct schedules · best score {progress.bestScore?.toFixed(0) ?? '–'} · {(progress.elapsedMs / 1000).toFixed(0)} s
-            </p>
+            <LiveStats progress={progress} />
           </div>
         )}
         {message && <p role="status" className="mt-3 text-sm">{message}</p>}

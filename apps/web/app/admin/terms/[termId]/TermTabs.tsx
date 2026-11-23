@@ -25,7 +25,7 @@ export function TermTabs({ termId }: { termId: string }) {
             <Link
               key={slug}
               href={href}
-              className={`whitespace-nowrap px-3 py-3 text-sm font-medium ${active ? 'border-b-2 border-brand text-brand' : 'text-slate-600 hover:text-slate-900'}`}
+              className={`whitespace-nowrap px-3 py-3 text-sm font-medium ${active ? 'border-b-4 border-gold text-black' : 'text-slate-600 hover:text-slate-900'}`}
             >
               {name}
             </Link>

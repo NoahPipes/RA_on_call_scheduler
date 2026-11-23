@@ -36,7 +36,7 @@ export function RaOutcomes({ input, assignments, fullNames, finalsShiftHours }: 
             type="button"
             aria-pressed={focus === o}
             onClick={() => setFocus(focus === o ? null : o)}
-            className={`rounded-xl bg-white p-3 text-left ring-1 ${focus === o ? 'ring-4 ring-brand/40' : 'ring-slate-200'}`}
+            className={`rounded-xl bg-white p-3 text-left ring-1 ${focus === o ? 'ring-4 ring-gold' : 'ring-slate-200'}`}
           >
             <span className={`inline-block rounded px-1.5 text-xs font-bold ${CHIP[o]}`}>{LETTER[o]}</span>
             <span className="ml-2 text-sm font-medium">{OUTCOME_LABEL[o]}</span>

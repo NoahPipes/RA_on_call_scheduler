@@ -8,6 +8,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Database } from '@/lib/database.types';
 import { requestSignInCode, verifySignInCode } from '@/lib/auth/otp';
+import { createAccessCode, checkAccessCode, signInWithAccessCode, signInWithChecked } from '@/lib/auth/access-code';
 import { signedInAt } from '@/lib/auth/session-age';
 import { addToRoster, removeFromRoster, setActive, setRole } from '@/lib/roster/service';
 
@@ -317,4 +318,116 @@ d('against local Supabase', () => {
       expect((await aaron.from('otp_requests').insert({ email: 'x@y.z' })).error).not.toBeNull();
     });
   });
+
+  describe('access codes: signing in without email', () => {
+    const pepper = 'test-pepper';
+    const deps = () => ({ admin, auth: anonClient(), pepper });
+    const emailOf = (name: string) => mail(name);
+
+    it('a code signs the right person in, with a real session, and sends no email', async () => {
+      const email = emailOf('aaron');
+      await clearMail(email);
+      const made = await createAccessCode({ admin, pepper }, await userId(email), null);
+      expect(made.formatted).toMatch(/^[2-9A-HJKMNP-Z]{5}-[2-9A-HJKMNP-Z]{5}$/);
+      const { data: row } = await admin.from('access_codes').select('code_hash').eq('user_id', await userId(email)).single();
+      expect(row!.code_hash).not.toContain(made.code); // only a keyed hash is stored
+      const d = deps();
+      expect(await signInWithAccessCode(d, email.toUpperCase(), made.formatted.toLowerCase())).toEqual({ ok: true });
+      const { data } = await d.auth.auth.getClaims();
+      expect(data?.claims.email).toBe(email);
+      expect(signedInAt(data!.claims)).toBeGreaterThan(Date.now() / 1000 - 120);
+      // Supabase sent nothing: signing in by code doesn't touch the email limit.
+      const res = await fetch(`${env!.mailpit}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
+      expect(((await res.json()) as { messages_count?: number }).messages_count ?? 0).toBe(0);
+    });
+
+    it('works once only', async () => {
+      const email = emailOf('maya');
+      const made = await createAccessCode({ admin, pepper }, await userId(email), null);
+      expect(await signInWithAccessCode(deps(), email, made.code)).toEqual({ ok: true });
+      const again = await signInWithAccessCode(deps(), email, made.code);
+      expect(again.ok).toBe(false);
+    });
+
+    it('a new code cancels the older unused one', async () => {
+      const email = emailOf('maya');
+      const id = await userId(email);
+      const first = await createAccessCode({ admin, pepper }, id, null);
+      const second = await createAccessCode({ admin, pepper }, id, null);
+      expect((await signInWithAccessCode(deps(), email, first.code)).ok).toBe(false);
+      expect((await signInWithAccessCode(deps(), email, second.code)).ok).toBe(true);
+    });
+
+    it("someone else's email can't use the code, and guessing locks it after 5 wrong tries", async () => {
+      const aaron = emailOf('aaron');
+      const maya = emailOf('maya');
+      const made = await createAccessCode({ admin, pepper }, await userId(aaron), null);
+      // Maya's email with Aaron's real code: refused.
+      expect((await signInWithAccessCode(deps(), maya, made.code)).ok).toBe(false);
+      // Wrong guesses against Aaron's email count toward his code's lockout.
+      for (let i = 0; i < 5; i++) expect((await signInWithAccessCode(deps(), aaron, 'ZZZZZZZZZZ')).ok).toBe(false);
+      const locked = await signInWithAccessCode(deps(), aaron, made.code);
+      expect(locked.ok).toBe(false);
+      // A fresh code works again.
+      const fresh = await createAccessCode({ admin, pepper }, await userId(aaron), null);
+      expect((await signInWithAccessCode(deps(), aaron, fresh.code)).ok).toBe(true);
+    });
+
+    it('expires after the configured days', async () => {
+      const email = emailOf('aaron');
+      const made = await createAccessCode({ admin, pepper }, await userId(email), null);
+      const later = () => new Date(Date.now() + 8 * 86_400_000);
+      expect((await signInWithAccessCode({ ...deps(), now: later }, email, made.code)).ok).toBe(false);
+      expect((await signInWithAccessCode(deps(), email, made.code)).ok).toBe(true);
+    });
+
+    it('a link (code only, no email) shows who it is for, and only signs in when used', async () => {
+      const email = emailOf('maya');
+      const made = await createAccessCode({ admin, pepper }, await userId(email), null);
+      const d = deps();
+      const checked = await checkAccessCode(d, made.code);
+      expect(checked).toMatchObject({ ok: true, firstName: 'Maya', email });
+      // Checking (what a link preview does) doesn't use the code up.
+      expect((await checkAccessCode(d, made.code)).ok).toBe(true);
+      if (checked.ok) expect(await signInWithChecked(d, checked)).toEqual({ ok: true });
+      expect((await checkAccessCode(d, made.code)).ok).toBe(false);
+    });
+
+    it('deactivated and fake people cannot use a code', async () => {
+      const gone = emailOf('gone');
+      const made = await createAccessCode({ admin, pepper }, await userId(gone), null);
+      await setActive(admin, await userId(gone), false);
+      expect((await signInWithAccessCode(deps(), gone, made.code)).ok).toBe(false);
+      expect((await checkAccessCode(deps(), made.code)).ok).toBe(false);
+      await setActive(admin, await userId(gone), true);
+      const fake = emailOf('fake');
+      const fakeCode = await createAccessCode({ admin, pepper }, await userId(fake), null);
+      expect((await signInWithAccessCode(deps(), fake, fakeCode.code)).ok).toBe(false);
+    });
+
+    it('signed-in people cannot read the code table', async () => {
+      const aaron = await signIn(emailOf('aaron'));
+      const r = await aaron.from('access_codes').select('*');
+      expect(r.error !== null || (r.data ?? []).length === 0).toBe(true);
+      expect((await anonClient().from('access_codes').select('*')).data ?? []).toEqual([]);
+    });
+  });
+
+  describe('feedback', () => {
+    it('RAs can send feedback as themselves, cannot read it, and admins can', async () => {
+      const aaron = await signIn(mail('aaron'));
+      const maya = await signIn(mail('maya'));
+      const boss = await signIn(mail('admin'));
+      const aaronId = await userId(mail('aaron'));
+      expect((await aaron.from('feedback').insert({ user_id: aaronId, message: 'The calendar was clear.', page: '/terms/x/preferences' })).error).toBeNull();
+      expect((await aaron.from('feedback').insert({ user_id: await userId(mail('maya')), message: 'pretending' })).error).not.toBeNull();
+      expect((await aaron.from('feedback').insert({ user_id: aaronId, message: '   ' })).error).not.toBeNull();
+      expect((await aaron.from('feedback').select('*')).data ?? []).toEqual([]);
+      expect((await maya.from('feedback').select('*')).data ?? []).toEqual([]);
+      const seen = await boss.from('feedback').select('message, users!inner(first_name)').eq('user_id', aaronId);
+      expect(seen.data).toEqual([{ message: 'The calendar was clear.', users: { first_name: 'Aaron' } }]);
+      await boss.from('feedback').delete().eq('user_id', aaronId);
+    });
+  });
+
 });

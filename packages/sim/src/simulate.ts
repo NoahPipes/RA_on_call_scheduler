@@ -83,6 +83,14 @@ export type SimOptions = {
   extraDays?: number;
   /** An academic calendar preset id (e.g. "mizzou-fall-2026"): sets the dates, breaks and finals week. Overrides start/weeks/extraDays. */
   preset?: string;
+  /**
+   * Pilot mode: the total number of RAs the term will have (real + fake). Pick counts
+   * (top picks, backups, weekend minimums) come from this, so fake RAs fill a real
+   * term's forms exactly the way real RAs must. Default: `ras`.
+   */
+  pickCountRas?: number;
+  /** First names already taken (e.g. by real RAs): fake RAs get other names. */
+  avoidNames?: string[];
   /** Make the first (simulated) home football Saturday a two-RA night. Default false. */
   doubleFirstGame?: boolean;
   /** Extra two-RA nights (dates inside the term). */
@@ -166,7 +174,7 @@ export function simulate(opts: SimOptions): Simulation {
   if (opts.doubleFirstGame) addDouble(football[0]);
   for (const d of opts.doubleDates ?? []) addDouble(d);
   // Pick counts depend on the total number of slots, so they come after the double nights.
-  const counts = pickCounts(term, nights, opts.ras);
+  const counts = pickCounts(term, nights, Math.max(opts.ras, opts.pickCountRas ?? opts.ras));
   const hotIdx = new Set(hot.map((d) => nights.findIndex((n) => n.date === d)));
   const popularity = nights.map((_, i) => (hotIdx.has(i) ? knobs.hotPopularity : 0.3 + rng.next() * 1.4));
 
@@ -175,10 +183,17 @@ export function simulate(opts: SimOptions): Simulation {
   const order = [...personas.keys()].sort((a, b) => Number(personas[a] === 'buddy') - Number(personas[b] === 'buddy'));
   const mondays = nights.map((n) => n.date).filter((d) => weekdayOf(d) === 1 && dayNumber(d) + 6 <= dayNumber(nights[N - 1]!.date));
 
+  // Fixed name list, skipping any first names that real RAs already use.
+  const taken = new Set((opts.avoidNames ?? []).map((n) => n.toLowerCase()));
+  const names: { first: string; last: string }[] = [];
+  for (let k = 0; names.length < opts.ras && k < 10_000; k++) {
+    const n = simName(k);
+    if (!taken.has(n.first.toLowerCase())) names.push(n);
+  }
   const ras: SimRa[] = new Array(opts.ras);
   const topIdxById = new Map<string, number[]>();
   for (const i of order) {
-    const { first, last } = simName(i);
+    const { first, last } = names[i]!;
     const id = `sim-${String(i + 1).padStart(2, '0')}`;
     let persona = personas[i]!;
     const favoriteWeekdays = rng.shuffle([0, 1, 2, 3, 4, 5, 6] as Weekday[]).slice(0, 1 + rng.int(2)).sort() as Weekday[];

@@ -50,13 +50,13 @@ export default async function Home() {
           </section>
         )}
         {user.role === 'admin' && (
-          <Link href="/admin/terms" className={`${card} block hover:ring-2 hover:ring-brand`}>
+          <Link href="/admin/terms" className={`${card} block hover:ring-2 hover:ring-gold`}>
             <h2 className="font-semibold">Admin: terms →</h2>
             <p className="mt-1 text-sm text-slate-600">Create terms, settings, submissions, comments, generate and publish.</p>
           </Link>
         )}
         {user.role === 'admin' && (
-          <a href="/admin/simulator" className={`${card} block hover:ring-2 hover:ring-brand`}>
+          <a href="/admin/simulator" className={`${card} block hover:ring-2 hover:ring-gold`}>
             <h2 className="font-semibold">Simulator →</h2>
             <p className="mt-1 text-sm text-slate-600">Try the scheduler with fake RAs.</p>
           </a>

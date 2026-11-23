@@ -6,7 +6,7 @@ export { ACADEMIC_PRESETS, findPreset, checkRanges, type AcademicPreset } from '
 export { preflight } from './preflight';
 export { validate } from './validator';
 export { scoreSchedule, countTightPairs, isClumped } from './score';
-export { generate, ScheduleGenerator, type Progress, type GenerateOptions } from './generate';
+export { generate, ScheduleGenerator, type Progress, type LiveStats, type GenerateOptions } from './generate';
 export { createRng, mixSeed, type Rng } from './rng';
 export { pickCounts, checkSubmission, type PickCounts, type Submission, type SubmissionCheck } from './submission';
 export {

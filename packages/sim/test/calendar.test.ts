@@ -84,3 +84,29 @@ describe('simulator: academic calendar, breaks, finals, double nights', () => {
     expect(plain.doubleNights).toEqual([]);
   });
 });
+
+describe('pilot mode: fake RAs filling a real term', () => {
+  it('pick counts follow the total RA count, not just the fake ones', () => {
+    const fillers = simulate({ ras: 15, pickCountRas: 16, seed: 5, contention: 0.5 });
+    const full = simulate({ ras: 16, seed: 5, contention: 0.5 });
+    expect(fillers.counts).toEqual(full.counts);
+    expect(fillers.counts.topPicks).toBe(7);
+    for (const r of fillers.ras) expect(r.check.errors, r.firstName).toEqual([]);
+  });
+
+  it('fake names avoid the real RAs\' first names', () => {
+    const sim = simulate({ ras: 6, seed: 1, contention: 0.5, avoidNames: ['aaron', 'Maya'] });
+    const first = sim.ras.map((r) => r.firstName);
+    expect(first).not.toContain('Aaron');
+    expect(first).not.toContain('Maya');
+    expect(new Set(first).size).toBe(6);
+  });
+
+  it('works on an existing term\'s settings and per-night overrides (breaks, finals, a double night)', () => {
+    const base = simulate({ ras: 16, seed: 9, contention: 0.5, preset: 'mizzou-fall-2026', doubleFirstGame: true });
+    const fill = simulate({ ras: 12, pickCountRas: 16, seed: 9, contention: 0.5, term: base.term, overrides: base.overrides });
+    expect(fill.nights.map((n) => n.date)).toEqual(base.nights.map((n) => n.date));
+    expect(fill.nights.filter((n) => n.required === 2)).toHaveLength(1);
+    expect(fill.counts).toEqual(base.counts);
+  });
+});

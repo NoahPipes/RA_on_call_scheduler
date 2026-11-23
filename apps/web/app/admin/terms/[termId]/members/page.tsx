@@ -3,6 +3,7 @@ import { card } from '@/components/ui';
 import { createClient } from '@/lib/supabase/server';
 import { loadMembers } from '@/lib/term/load';
 import { setMembershipAction } from '../../actions';
+import { PilotPanel } from './PilotPanel';
 
 export default async function MembersPage({ params }: { params: Promise<{ termId: string }> }) {
   const { termId } = await params;
@@ -23,6 +24,7 @@ export default async function MembersPage({ params }: { params: Promise<{ termId
   );
   return (
     <div className="space-y-6">
+      <PilotPanel termId={termId} real={members.filter((m) => !m.isFake && m.active && m.participating).length} fake={members.filter((m) => m.isFake).length} />
       <section className={card}>
         <h2 className="font-semibold">In this term ({members.filter((m) => m.participating && m.active).length} scheduled)</h2>
         <ul className="mt-3 divide-y divide-slate-200">

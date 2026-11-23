@@ -1,5 +1,24 @@
 # Pilot checklist (spec section 10.5)
 
+## Quick version: you plus a few RAs, the rest fake
+
+This tests the whole RA experience (sign-in, the calendar on a phone, submitting, the published schedule) with only a few real people, without waiting for all 16.
+
+1. **Roster:** add each real tester (name, email). Add yourself as an RA too, with your RA email.
+2. **Terms → New term:** choose *Start from an academic calendar* (or enter dates), then Create.
+3. **Members tab → "Pilot: a few real RAs, the rest fake":** set *Total RAs* to the real headcount (e.g. 16) and press **Fill with N fake RAs**. Do this **before** testers fill in their forms: the number of picks each RA is asked for depends on the total.
+4. **Settings:** set the status to **Collecting** and Save.
+5. **Sign-in without email:** on the **Roster** page press **Sign-in code** on a tester's row (or **Make codes for everyone**) and give them the code or the link (text, GroupMe, or the printed sheet). They open the sign-in page, choose *I have an access code instead*, and type their email + code, or just open the link and tap Sign in. Emails still work too.
+6. Testers fill in and submit their preferences. They can tap **Send feedback** at the bottom of any page; you read it under **Feedback** in the top bar.
+7. When they are done: status **Generating**, then **Generate**, open **Results → What each RA got**, **Publish**, and have testers look at **My schedule**.
+8. **Clean up:** on the Members tab press **Remove all fake RAs**, or delete the term (that also deletes its fake RAs).
+
+Fake RAs can never sign in and never receive email.
+
+---
+
+## Full pilot (spec section 10.5)
+
 Run one practice term with **3–4 RA volunteers** on their real phones and real
 university email addresses before the real term.
 

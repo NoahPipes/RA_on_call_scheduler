@@ -1,8 +1,9 @@
 'use client';
 
-import { ACADEMIC_PRESETS, findPreset, isValidISODate } from '@ra/engine';
+import { ACADEMIC_PRESETS, findPreset, isValidISODate, type Progress } from '@ra/engine';
 import type { SimOptions } from '@ra/sim';
 import { useRef, useState, useTransition } from 'react';
+import { LiveStats } from '@/components/LiveStats';
 import { btnPrimary, btnSecondary, card, input, label } from '@/components/ui';
 import { createSandboxAction } from './actions';
 
@@ -20,6 +21,7 @@ export function SimulatorForm() {
   const [doubleText, setDoubleText] = useState('');
   const [report, setReport] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
+  const [live, setLive] = useState<Progress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const worker = useRef<Worker | null>(null);
@@ -39,12 +41,16 @@ export function SimulatorForm() {
     if (!o.value) return setError(o.error ?? null);
     setError(null);
     setReport(null);
+    setLive(null);
     setProgress(0);
     worker.current?.terminate();
     const w = new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module' });
     worker.current = w;
-    w.onmessage = (e: MessageEvent<{ type: 'progress'; fraction: number } | { type: 'done'; text: string }>) => {
-      if (e.data.type === 'progress') setProgress(e.data.fraction);
+    w.onmessage = (e: MessageEvent<{ type: 'progress'; progress: Progress } | { type: 'done'; text: string }>) => {
+      if (e.data.type === 'progress') {
+        setProgress(e.data.progress.fraction);
+        setLive(e.data.progress);
+      }
       else {
         setReport(e.data.text);
         setProgress(null);
@@ -117,9 +123,10 @@ export function SimulatorForm() {
         {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
         {progress !== null && (
           <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar">
-            <div className="h-full bg-brand" style={{ width: `${Math.round(progress * 100)}%` }} />
+            <div className="h-full bg-gold" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
         )}
+        {live && <LiveStats progress={live} />}
       </section>
       {report && <pre className={`${card} overflow-x-auto whitespace-pre text-xs leading-relaxed`}>{report}</pre>}
     </div>

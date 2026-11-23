@@ -15,12 +15,12 @@ export function AddForm() {
         name="list"
         rows={5}
         required
-        className="mt-3 block w-full rounded-xl border border-slate-300 p-3 font-mono text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
+        className="mt-3 block w-full rounded-xl border border-slate-300 p-3 font-mono text-sm outline-none focus:border-black focus:ring-2 focus:ring-gold/60"
         placeholder={'Aaron Adams, aaron@umsystem.edu\nMaya Brooks, maya@missouri.edu'}
       />
       <button
         disabled={pending}
-        className="mt-3 w-full rounded-xl bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-dark disabled:opacity-60 md:w-auto"
+        className="mt-3 w-full rounded-xl bg-gold px-4 py-3 font-bold text-black hover:bg-gold-dark disabled:opacity-60 md:w-auto"
       >
         {pending ? 'Adding…' : 'Add to roster'}
       </button>

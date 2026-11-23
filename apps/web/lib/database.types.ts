@@ -5,7 +5,33 @@ export type Database = {
   
   "public": {
           Tables: {
-            "comments": {
+            "access_codes": {
+                  Row: {
+                    "code_hash": string,"created_at": string,"created_by": string | null,"expires_at": string,"failed_attempts": number,"id": number,"used_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash": string,"created_at"?: string,"created_by"?: string | null,"expires_at": string,"failed_attempts"?: number,"id"?: never,"used_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "code_hash"?: string,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"failed_attempts"?: number,"id"?: never,"used_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "access_codes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "access_codes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"comments": {
                   Row: {
                     "approved": boolean,"parse_issues": Json | null,"parsed_at": string | null,"parsed_rules": Json | null,"term_id": string,"text": string,"updated_at": string,"user_id": string
                   }
@@ -25,6 +51,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "comments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"feedback": {
+                  Row: {
+                    "created_at": string,"id": number,"message": string,"page": string,"term_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"message": string,"page"?: string,"term_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"message"?: string,"page"?: string,"term_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feedback_term_id_fkey"
+      columns: ["term_id"]
+isOneToOne: false
+      referencedRelation: "terms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "feedback_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "users"

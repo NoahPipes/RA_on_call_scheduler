@@ -3,7 +3,9 @@
 import { redirect } from 'next/navigation';
 import { GENERIC_CODE_MESSAGE } from '@/lib/config';
 import { normalizeEmail } from '@/lib/auth/email';
+import { signInWithAccessCode } from '@/lib/auth/access-code';
 import { requestSignInCode, verifySignInCode } from '@/lib/auth/otp';
+import { accessPepper } from '@/lib/auth/pepper';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
@@ -33,5 +35,19 @@ export async function loginAction(prev: LoginState, form: FormData): Promise<Log
     auth: await createClient(),
   });
   if (!result.ok) return { step: 'code', email: rawEmail, message: prev.message, error: result.message };
+  redirect('/');
+}
+
+
+export type AccessState = { error?: string };
+
+/** Sign in with an email + an admin-issued access code (no email is sent). */
+export async function accessCodeLoginAction(_prev: AccessState, form: FormData): Promise<AccessState> {
+  const result = await signInWithAccessCode(
+    { admin: createAdminClient(), auth: await createClient(), pepper: accessPepper() },
+    String(form.get('email') ?? ''),
+    String(form.get('code') ?? ''),
+  );
+  if (!result.ok) return { error: result.message };
   redirect('/');
 }

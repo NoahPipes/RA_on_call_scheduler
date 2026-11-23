@@ -25,16 +25,53 @@ export type GenerateOptions = {
   now?: () => number;
 };
 
+/** What the best schedule found so far looks like, scored with the real scorers (not the search's running totals). */
+export type LiveStats = {
+  /** How many schedules would be shortlisted for comment re-ranking right now. */
+  shortlistSize: number;
+  /** Best base + comment score among the shortlist: the number the Results page will rank by. */
+  bestTotal: number;
+  /** That schedule's base score and comment points. */
+  bestBase: number;
+  bestComment: number;
+  /** Highest base score anywhere in the pool (can belong to a different schedule than bestTotal). */
+  bestBaseInPool: number;
+  shifts: number;
+  topsGranted: number;
+  /** Share of shifts that are someone's top pick (0..1). */
+  topPct: number;
+  /** Fewest top picks any single RA got. */
+  minTops: number;
+  backups: number;
+  neutrals: number;
+  rulesMet: number;
+  rulesTotal: number;
+  /** Base scores across the pool: worst, median, best. */
+  poolMin: number;
+  poolMedian: number;
+  poolMax: number;
+  /** Best base score over time: one point each time it improved. */
+  history: { runs: number; best: number }[];
+};
+
 export type Progress = {
   runs: number;
   failedRuns: number;
+  /** Runs that produced a valid schedule (runs − failed). */
+  validRuns: number;
+  /** Valid schedules kept as distinct from better ones. */
+  accepted: number;
+  /** Valid schedules thrown away for being too similar to a better one (or too low to keep). */
+  rejected: number;
   maxRuns: number;
   elapsedMs: number;
   timeBudgetMs: number;
   poolSize: number;
+  /** Best base score in the pool (kept for older callers; see `live` for the full picture). */
   bestScore: number | null;
   /** 0..1, whichever limit is closer. */
   fraction: number;
+  live: LiveStats | null;
 };
 
 type Kept = { snapshot: number[][]; runIndex: number };
@@ -53,6 +90,12 @@ export class ScheduleGenerator {
   invalidRuns = 0;
   private cancelled = false;
   private stoppedByTime = false;
+  private accepted = 0;
+  private rejected = 0;
+  private poolVersion = 0;
+  private history: { runs: number; best: number }[] = [];
+  private lastBestBase = -Infinity;
+  private liveCache: { version: number; at: number; stats: LiveStats | null } | null = null;
 
   constructor(
     private readonly input: EngineInput,
@@ -96,13 +139,75 @@ export class ScheduleGenerator {
     return {
       runs: this.runs,
       failedRuns: this.failedRuns,
+      validRuns: this.runs - this.failedRuns,
+      accepted: this.accepted,
+      rejected: this.rejected,
       maxRuns: s.maxRuns,
       elapsedMs: this.elapsed,
       timeBudgetMs: s.timeBudgetMs,
       poolSize: this.pool.size,
       bestScore: this.pool.entries[0]?.score ?? null,
       fraction: Math.min(1, Math.max(this.runs / Math.max(1, s.maxRuns), this.elapsed / Math.max(1, s.timeBudgetMs))),
+      live: this.liveStats(),
     };
+  }
+
+  /** Size of the shortlist that comment points re-rank (same rule as result()). */
+  private shortlistSize(): number {
+    const s = this.input.settings;
+    const n = this.pool.entries.length;
+    return Math.min(n, Math.max(s.shortlistMin, Math.ceil(s.shortlistPct * n)));
+  }
+
+  /**
+   * Full scoring of the current shortlist. Recomputed only when the pool changed,
+   * and at most every 250 ms while running, so progress reporting stays cheap.
+   */
+  private liveStats(): LiveStats | null {
+    const entries = this.pool.entries;
+    if (entries.length === 0) return null;
+    const now = this.now();
+    const c = this.liveCache;
+    if (c && c.version === this.poolVersion && c.stats) return c.stats;
+    if (c && !this.done && now - c.at < 250) return c.stats;
+
+    const helper = new ScheduleState(this.m, { weekend: new Int32Array(0), weekday: new Int32Array(0) });
+    let best: { total: number; base: number; comment: number; perRa: ReturnType<typeof scoreSchedule>['perRa']; rulesMet: number; rulesTotal: number } | null = null;
+    for (const e of entries.slice(0, this.shortlistSize())) {
+      const assignments = helper.toAssignments(e.data.snapshot);
+      const { breakdown, perRa } = scoreSchedule(this.input, assignments);
+      const cm = scoreComments(this.input, assignments);
+      const total = breakdown.total + cm.commentScore;
+      if (!best || total > best.total + 1e-9) {
+        best = { total, base: breakdown.total, comment: cm.commentScore, perRa, rulesMet: cm.met, rulesTotal: cm.results.length };
+      }
+    }
+    if (!best) return null;
+    const ras = Object.values(best.perRa);
+    const shifts = ras.reduce((a, r) => a + r.shifts, 0);
+    const tops = ras.reduce((a, r) => a + r.topsGranted, 0);
+    const scores = entries.map((e) => e.score); // sorted best first
+    const stats: LiveStats = {
+      shortlistSize: this.shortlistSize(),
+      bestTotal: best.total,
+      bestBase: best.base,
+      bestComment: best.comment,
+      bestBaseInPool: scores[0]!,
+      shifts,
+      topsGranted: tops,
+      topPct: shifts ? tops / shifts : 0,
+      minTops: ras.length ? Math.min(...ras.map((r) => r.topsGranted)) : 0,
+      backups: ras.reduce((a, r) => a + r.backupsGranted, 0),
+      neutrals: ras.reduce((a, r) => a + r.neutrals, 0),
+      rulesMet: best.rulesMet,
+      rulesTotal: best.rulesTotal,
+      poolMin: scores[scores.length - 1]!,
+      poolMedian: scores[Math.floor(scores.length / 2)]!,
+      poolMax: scores[0]!,
+      history: this.history,
+    };
+    this.liveCache = { version: this.poolVersion, at: now, stats };
+    return stats;
   }
 
   private runOnce(runIndex: number): void {
@@ -121,7 +226,18 @@ export class ScheduleGenerator {
       this.failedRuns++;
       return;
     }
-    this.pool.offer(signature(best), bestScore, { snapshot: best, runIndex });
+    if (this.pool.offer(signature(best), bestScore, { snapshot: best, runIndex })) {
+      this.accepted++;
+      this.poolVersion++;
+    } else {
+      this.rejected++;
+    }
+    const top = this.pool.entries[0]?.score;
+    if (top !== undefined && top > this.lastBestBase + 1e-9) {
+      this.lastBestBase = top;
+      this.history.push({ runs: this.runs + 1, best: top });
+      if (this.history.length > 400) this.history = this.history.filter((_, i) => i % 2 === 0 || i === this.history.length - 1);
+    }
   }
 
   result(): EngineOutput {

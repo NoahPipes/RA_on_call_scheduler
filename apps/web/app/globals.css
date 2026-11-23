@@ -1,13 +1,41 @@
 @import 'tailwindcss';
 
+/* Mizzou colours: black and old gold (sampled from the MU logo). */
 @theme {
-  --color-brand: #1f4e79;
-  --color-brand-dark: #163a5a;
+  --color-brand: #141414;
+  --color-brand-dark: #000000;
+  --color-gold: #fdb719;
+  --color-gold-dark: #e3a00c;
+  --color-gold-soft: #fff4d4;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
 }
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-[#f7f5ef] text-neutral-900 antialiased;
+}
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* "Print sheet" on the Roster page: print only the codes. */
+@media print {
+  body.printing-codes * {
+    visibility: hidden;
+  }
+  body.printing-codes #codes-sheet,
+  body.printing-codes #codes-sheet * {
+    visibility: visible;
+  }
+  body.printing-codes #codes-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  body.printing-codes [data-no-print] {
+    display: none !important;
+  }
 }

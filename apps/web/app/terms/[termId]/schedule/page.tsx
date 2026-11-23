@@ -55,7 +55,7 @@ export default async function MySchedulePage({ params }: { params: Promise<{ ter
                 );
               })}
             </ul>
-            <a href={`/terms/${termId}/schedule/ics`} className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 font-semibold text-white">
+            <a href={`/terms/${termId}/schedule/ics`} className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-gold px-4 font-bold text-black">
               Add to calendar (.ics)
             </a>
           </section>

@@ -118,7 +118,7 @@ export function PreferenceForm(p: Props) {
                 role="radio"
                 aria-checked={mode === m.mode}
                 onClick={() => setMode(m.mode)}
-                className={`min-h-11 rounded-xl text-sm font-semibold ${mode === m.mode ? `${m.cls} ring-4 ring-brand/30` : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}
+                className={`min-h-11 rounded-xl text-sm font-semibold ${mode === m.mode ? `${m.cls} ring-4 ring-gold` : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}
               >
                 {m.label}
               </button>
@@ -211,7 +211,7 @@ export function PreferenceForm(p: Props) {
           maxLength={p.commentMaxLength}
           disabled={!p.open}
           rows={3}
-          className="mt-2 block w-full rounded-xl border border-slate-300 p-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
+          className="mt-2 block w-full rounded-xl border border-slate-300 p-3 outline-none focus:border-black focus:ring-2 focus:ring-gold/60"
         />
         <p className="text-right text-xs text-slate-500">
           {comment.length}/{p.commentMaxLength}

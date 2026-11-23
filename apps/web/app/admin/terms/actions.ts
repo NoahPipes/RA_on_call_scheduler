@@ -71,12 +71,11 @@ export async function deleteTermAction(form: FormData): Promise<void> {
   const db = await createClient();
   const termId = String(form.get('termId'));
   const term = await loadTerm(db, termId);
-  if (term?.is_sandbox) {
-    // Remove the sandbox's fake RAs too.
+  // Fake RAs (sandbox or pilot) belong to their term: remove them with it.
+  {
     const { createAdminClient } = await import('@/lib/supabase/admin');
-    const admin = createAdminClient();
-    const { data: fakes } = await admin.from('term_members').select('user_id, users!inner(is_fake)').eq('term_id', termId).eq('users.is_fake', true);
-    for (const f of fakes ?? []) await admin.auth.admin.deleteUser(f.user_id);
+    const { removeFakeRas } = await import('@/lib/sim/persist');
+    await removeFakeRas(createAdminClient(), termId);
   }
   await db.from('terms').delete().eq('id', termId);
   revalidatePath('/admin/terms');
