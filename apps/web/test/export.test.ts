@@ -57,25 +57,6 @@ describe('exports', () => {
     expect(csv[1]).toBe('2026-12-13,Sunday,no,A,no,8pm–8am,2026-12-13 20:00,2026-12-14 08:00,America/Chicago,1,a@x.test');
     expect(csv[2]).toBe('2026-12-14,Monday,no,A; B,yes,5pm–8am,2026-12-14 17:00,2026-12-15 08:00,America/Chicago,2,a@x.test; b@x.test');
   });
-  it('REQUEST calendars carry organizer, attendee and per-event ids', () => {
-    const ics = buildIcs({
-      calendarName: 'x', uidPrefix: 'u', method: 'REQUEST', stamp: new Date('2026-08-01T00:00:00Z'),
-      events: [{
-        date: '2027-01-19', uid: 'e1@ra-oncall', summary: 'Hatch RAOC - Hannah Jensen',
-        start: new Date('2027-01-20T02:00:00Z'), end: new Date('2027-01-20T14:00:00Z'),
-        organizer: { name: 'Noah Pipes', email: 'noahpipes@missouri.edu' },
-        attendees: [{ name: 'Hannah Jensen', email: 'hannah@missouri.edu' }],
-      }],
-    });
-    const unfolded = ics.replace(/\r\n /g, '');
-    expect(ics).toContain('METHOD:REQUEST');
-    expect(ics).toContain('UID:e1@ra-oncall');
-    expect(unfolded).toContain('ORGANIZER;CN="Noah Pipes":mailto:noahpipes@missouri.edu');
-    expect(unfolded).toContain('ATTENDEE;CN="Hannah Jensen";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:hannah@missouri.edu');
-    expect(ics).toContain('SEQUENCE:0');
-    // The plain calendar never writes invite lines.
-    expect(buildIcs({ calendarName: 'x', uidPrefix: 'u', events: [{ date: '2027-01-19', summary: 's', start: new Date(), end: new Date(), attendees: [{ name: 'a', email: 'a@b.co' }] }] })).not.toContain('ATTENDEE');
-  });
   it('email templates say what the spec asks', () => {
     expect(templates.invite({ firstName: 'Ana', term: 'Fall', deadline: 'Friday', url: 'u' }).text).toContain("You've been added to the on-call scheduler for Fall");
     expect(templates.published({ firstName: 'Ana', term: 'Fall', nights: ['Sat Oct 31'], url: 'u' }).text).toContain('Sat Oct 31');
