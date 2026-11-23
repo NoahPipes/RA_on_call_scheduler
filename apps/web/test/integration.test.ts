@@ -127,6 +127,14 @@ d('against local Supabase', () => {
       expect(await verifySignInCode(email, code, { admin, auth })).toEqual({ ok: false, message: 'Too many wrong tries. Request a new code.' });
     });
 
+    it('a code that fails to send does not use up the hourly limit', async () => {
+      const email = mail('maya');
+      const broken = { auth: { signInWithOtp: async () => ({ error: { status: 504, code: 'request_timeout', message: 'context deadline exceeded' } }) } } as unknown as Db;
+      for (let i = 0; i < 7; i++) expect(await requestSignInCode(email, { admin, auth: broken })).toBe('send_failed');
+      const { count } = await admin.from('otp_requests').select('id', { count: 'exact', head: true }).eq('email', email);
+      expect(count).toBe(0);
+    });
+
     it('at most 5 code requests per email per hour', async () => {
       const email = mail('maya');
       const rows = Array.from({ length: 5 }, () => ({ email }));

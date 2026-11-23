@@ -51,7 +51,7 @@ export async function requestSignInCode(rawEmail: string, deps: OtpDeps): Promis
     .gte('requested_at', since);
   if ((count ?? 0) >= limits.maxCodeRequestsPerHour) return 'rate_limited';
 
-  await deps.admin.from('otp_requests').insert({ email, requested_at: now.toISOString() });
+  const { data: logged } = await deps.admin.from('otp_requests').insert({ email, requested_at: now.toISOString() }).select('id').single();
   const send = () => deps.auth.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
   let { error } = await send();
   // Supabase spaces out emails; if the wait is only a couple of seconds, wait and retry once.
@@ -61,6 +61,8 @@ export async function requestSignInCode(rawEmail: string, deps: OtpDeps): Promis
     ({ error } = await send());
   }
   if (error) {
+    // A code that was never sent must not count against the person's hourly limit.
+    if (logged) await deps.admin.from('otp_requests').delete().eq('id', logged.id);
     deps.onSendError?.(`${error.status ?? ''} ${error.code ?? ''} ${error.message}`.trim());
     return 'send_failed';
   }
