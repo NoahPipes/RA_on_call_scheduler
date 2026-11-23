@@ -98,6 +98,13 @@ d('against local Supabase', () => {
       expect(signedInAt(data!.claims)).toBeGreaterThan(Date.now() / 1000 - 120);
     });
 
+    it('a wrong server key is reported as a lookup failure, not "not on the roster"', async () => {
+      const wrong = createClient<Database>(env!.url, env!.publishable, { auth: { persistSession: false, autoRefreshToken: false } });
+      const logged: string[] = [];
+      expect(await requestSignInCode(mail('aaron'), { admin: wrong, auth: anonClient(), onSendError: (m) => logged.push(m) })).toBe('lookup_failed');
+      expect(logged[0]).toMatch(/SUPABASE_SECRET_KEY/);
+    });
+
     it('someone not on the roster gets no email (and no account)', async () => {
       const stranger = mail('stranger');
       expect(await requestSignInCode(stranger, { admin, auth: anonClient() })).toBe('not_on_roster');

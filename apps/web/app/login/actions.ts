@@ -22,7 +22,7 @@ export async function loginAction(prev: LoginState, form: FormData): Promise<Log
     await requestSignInCode(email, {
       admin: createAdminClient(),
       auth: await createClient(),
-      onSendError: (msg) => console.error(`[login] Supabase could not send a sign-in code: ${msg}`),
+      onSendError: (msg) => console.error(`[login] sign-in code NOT sent: ${msg}`),
     });
     // Same answer whether or not they're on the roster (spec section 2).
     return { step: 'code', email, message: GENERIC_CODE_MESSAGE };

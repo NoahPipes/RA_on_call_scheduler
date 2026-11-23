@@ -26,7 +26,7 @@ export type OtpDeps = {
 };
 
 /** Internal outcome, for logs and tests only. Never shown to the visitor. */
-export type RequestOutcome = 'sent' | 'invalid_email' | 'not_on_roster' | 'rate_limited' | 'send_failed';
+export type RequestOutcome = 'sent' | 'invalid_email' | 'not_on_roster' | 'rate_limited' | 'send_failed' | 'lookup_failed';
 
 export async function requestSignInCode(rawEmail: string, deps: OtpDeps): Promise<RequestOutcome> {
   const limits = { ...AUTH_CONFIG, ...deps.limits };
@@ -34,7 +34,13 @@ export async function requestSignInCode(rawEmail: string, deps: OtpDeps): Promis
   const email = normalizeEmail(rawEmail);
   if (!email) return 'invalid_email';
 
-  const { data: user } = await deps.admin.from('users').select('id, active, is_fake').eq('email', email).maybeSingle();
+  const { data: user, error: lookupError } = await deps.admin.from('users').select('id, active, is_fake').eq('email', email).maybeSingle();
+  if (lookupError) {
+    // Not "not on the roster": the server itself is misconfigured (e.g. SUPABASE_SECRET_KEY holds the
+    // wrong key, or the database files weren't run). The visitor still sees the same generic message.
+    deps.onSendError?.(`roster lookup failed (${lookupError.code ?? lookupError.message}). Check SUPABASE_SECRET_KEY is the Secret key (sb_secret_...) and that both migrations were run. ${lookupError.message}`);
+    return 'lookup_failed';
+  }
   if (!user || !user.active || user.is_fake) return 'not_on_roster';
 
   const since = new Date(now.getTime() - 3_600_000).toISOString();

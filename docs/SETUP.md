@@ -154,6 +154,20 @@ from auth.users where lower(email) = lower('your.name@umsystem.edu');
    It should say *"Success. 1 row affected"*. (If it says 0 rows, the email
    doesn't match the user you created in step 1.)
 
+### If sign-in says "a code is on its way" but no email arrives
+
+That message is shown to everyone on purpose, so it can't tell you what went
+wrong. Check the server log instead (Vercel → your project → **Logs**, or run
+the app locally and watch the terminal). The app now writes a clear line:
+
+| Log line | Meaning and fix |
+| --- | --- |
+| `roster lookup failed (42501 …)` | `SUPABASE_SECRET_KEY` holds the wrong key, usually the publishable key. Use the **Secret** key (`sb_secret_…`) from Supabase → Project Settings → API Keys, update the variable in Vercel, and **redeploy** (changes only apply to new deployments). |
+| `roster lookup failed (PGRST205 …)` | The database files in `supabase/migrations/` weren't run. |
+| `sign-in code NOT sent: 429 over_email_send_rate_limit` | Too many emails recently; wait a few minutes. |
+| `sign-in code NOT sent: … SMTP …` | Supabase can't send through your email provider: recheck Authentication → Emails → SMTP Settings and that the sending domain shows **Verified** in Resend. |
+| no log line at all | The email isn't on the roster, or is inactive. Check the Roster page. |
+
 ### B6. Run it and sign in
 
 ```bash
