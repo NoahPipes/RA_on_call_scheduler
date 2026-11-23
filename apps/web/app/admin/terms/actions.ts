@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/current';
 import { createClient } from '@/lib/supabase/server';
+import { parseShiftHours } from '@/lib/schedule/hours';
 import { loadTerm } from '@/lib/term/load';
 import { settingsToJson, termSettingsOf } from '@/lib/term/settings';
 
@@ -215,6 +216,9 @@ export async function saveCalendarAction(input: CalendarInput): Promise<{ error?
   const shiftHours = String(input.shiftHours ?? '').trim().slice(0, 30);
   const finalsShiftHours = String(input.finalsShiftHours ?? '').trim().slice(0, 30);
   if (!shiftHours || !finalsShiftHours) return { error: 'Enter the shift hours (for example 8pm–8am).' };
+  for (const [what, text] of [['Usual shift hours', shiftHours], ['Finals-week shift hours', finalsShiftHours]] as const) {
+    if (!parseShiftHours(text)) return { error: `${what} "${text}" can't be read. Use a form like 8pm–8am or 5pm-8am.` };
+  }
   const current = termSettingsOf(term);
   const { error } = await db
     .from('terms')

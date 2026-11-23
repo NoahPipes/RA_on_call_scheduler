@@ -87,6 +87,7 @@ export function CalendarPanel(p: Props) {
             Finals-week shift hours
             <input className={input} value={finalsHours} onChange={(e) => setFinalsHours(e.target.value)} placeholder="5pm–8am" />
           </label>
+          <p className="text-xs text-slate-500 md:col-span-2">These set the start and end times in the calendar (.ics) files, in Central time unless the server&apos;s APP_TIMEZONE says otherwise. Use a form like 8pm–8am. A shift that ends at or before its start runs into the next morning.</p>
         </div>
       </div>
       {msg?.error && <p role="alert" className="mt-3 text-sm text-red-700">{msg.error}</p>}

@@ -1,6 +1,5 @@
 import { buildNights, defaultTermSettings, generate, validate, type EngineInput } from '@ra/engine';
 import { describe, expect, it } from 'vitest';
-import { buildIcs } from '@/lib/export/ics';
 import { describeShift, hoursFor, nightNote } from '@/lib/schedule/notes';
 import { classify, outcomesByRa, totals } from '@/lib/schedule/outcomes';
 import { templates } from '@/lib/email-templates';
@@ -31,22 +30,6 @@ describe('shift notes (finals week, two-RA nights)', () => {
   it('the published-schedule email lists each night line', () => {
     const t = templates.published({ firstName: 'Ana', term: 'Fall', nights: ['Tue Dec 15 (finals week, 5pm–8am)'], url: 'u' }).text;
     expect(t).toContain('  • Tue Dec 15 (finals week, 5pm–8am)');
-  });
-  it('the calendar file carries a different title and the shift hours on finals nights', () => {
-    const ics = buildIcs({
-      calendarName: 'Fall',
-      nights: ['2026-12-11', '2026-12-15'],
-      summary: 'RA on call (night)',
-      uidPrefix: 'u',
-      stamp: new Date('2026-08-01T00:00:00Z'),
-      notes: {
-        '2026-12-11': { description: 'On-call shift 8pm–8am.' },
-        '2026-12-15': { summary: 'RA on call (finals week, 5pm–8am)', description: 'On-call shift 5pm–8am. Finals week: this shift is longer than usual.' },
-      },
-    });
-    expect(ics).toContain('SUMMARY:RA on call (night)');
-    expect(ics).toContain('SUMMARY:RA on call (finals week\\, 5pm–8am)');
-    expect(ics).toContain('DESCRIPTION:On-call shift 5pm–8am. Finals week: this shift is longer than usual.');
   });
 });
 

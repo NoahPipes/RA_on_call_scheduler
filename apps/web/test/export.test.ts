@@ -4,14 +4,35 @@ import { buildIcs } from '@/lib/export/ics';
 import { templates } from '@/lib/email-templates';
 
 describe('exports', () => {
-  it('builds a valid all-day .ics with CRLF line endings', () => {
-    const ics = buildIcs({ calendarName: 'Fall, 2026', nights: ['2026-10-31', '2026-09-02'], summary: 'RA on call', uidPrefix: 'u1', stamp: new Date('2026-08-01T00:00:00Z') });
+  it('builds a valid timed .ics with CRLF line endings, sorted by time, with escaped text', () => {
+    const ics = buildIcs({
+      calendarName: 'Fall; 2026, on call',
+      uidPrefix: 'u1',
+      timeZone: 'America/Chicago',
+      stamp: new Date('2026-08-01T00:00:00Z'),
+      events: [
+        { date: '2026-10-31', summary: 'RA on call (night)', start: new Date('2026-11-01T01:00:00Z'), end: new Date('2026-11-01T14:00:00Z') },
+        { date: '2026-09-02', summary: 'RA on call; (night)', description: 'On-call shift 8pm–8am.', start: new Date('2026-09-03T01:00:00Z'), end: new Date('2026-09-03T13:00:00Z') },
+      ],
+    });
     expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2);
-    expect(ics).toContain('DTSTART;VALUE=DATE:20260902\r\nDTEND;VALUE=DATE:20260903');
-    expect(ics).toContain('DTSTART;VALUE=DATE:20261031\r\nDTEND;VALUE=DATE:20261101');
-    expect(ics).toContain('X-WR-CALNAME:Fall\\, 2026');
-    expect(ics.indexOf('20260902')).toBeLessThan(ics.indexOf('20261031'));
+    expect(ics).toContain('DTSTART:20260903T010000Z\r\nDTEND:20260903T130000Z');
+    expect(ics).toContain('DTSTART:20261101T010000Z\r\nDTEND:20261101T140000Z');
+    expect(ics).not.toContain('VALUE=DATE'); // no all-day events
+    expect(ics).toContain('X-WR-CALNAME:Fall\\; 2026\\, on call');
+    expect(ics).toContain('SUMMARY:RA on call\\; (night)');
+    expect(ics).toContain('X-WR-TIMEZONE:America/Chicago');
+    expect(ics.indexOf('20260903T010000Z')).toBeLessThan(ics.indexOf('20261101T010000Z'));
+    expect(ics.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
+  });
+  it('folds long lines instead of exceeding 75 bytes', () => {
+    const ics = buildIcs({
+      calendarName: 'x', uidPrefix: 'u', stamp: new Date('2026-08-01T00:00:00Z'),
+      events: [{ date: '2026-09-02', summary: 'A'.repeat(200), start: new Date('2026-09-03T01:00:00Z'), end: new Date('2026-09-03T13:00:00Z') }],
+    });
+    expect(ics.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
+    expect(ics.replace(/\r\n /g, '')).toContain(`SUMMARY:${'A'.repeat(200)}`);
   });
   it('builds a CSV with escaping', () => {
     const csv = scheduleCsv(
