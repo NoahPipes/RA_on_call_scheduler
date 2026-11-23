@@ -51,10 +51,11 @@ npm install
 
 ### B2. Create the tables and security rules
 
-The database setup is in `supabase/migrations/`. There are **two files**; run them **in order**, once each:
+The database setup is in `supabase/migrations/`. There are **three files**; run them **in order**, once each:
 
 1. `20261120000000_init.sql` (tables + security rules)
 2. `20261121000000_submissions.sql` (submit/draft status, simulator support)
+3. `20261123000000_grant_api_roles.sql` (table permissions that newer Supabase projects no longer add automatically)
 
 For each file:
 
@@ -162,7 +163,7 @@ the app locally and watch the terminal). The app now writes a clear line:
 
 | Log line | Meaning and fix |
 | --- | --- |
-| `roster lookup failed (42501 …)` | `SUPABASE_SECRET_KEY` holds the wrong key, usually the publishable key. Use the **Secret** key (`sb_secret_…`) from Supabase → Project Settings → API Keys, update the variable in Vercel, and **redeploy** (changes only apply to new deployments). |
+| `roster lookup failed (42501 …)` / `permission denied for table users` | Run the third database file (`20261123000000_grant_api_roles.sql`). If you already did, check `SUPABASE_SECRET_KEY` is the **Secret** key (`sb_secret_…`), update it in Vercel, and **redeploy** (changes only apply to new deployments). |
 | `roster lookup failed (PGRST205 …)` | The database files in `supabase/migrations/` weren't run. |
 | `sign-in code NOT sent: 429 over_email_send_rate_limit` | Too many emails recently; wait a few minutes. |
 | `sign-in code NOT sent: … SMTP …` | Supabase can't send through your email provider: recheck Authentication → Emails → SMTP Settings and that the sending domain shows **Verified** in Resend. |

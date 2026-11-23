@@ -38,7 +38,7 @@ export async function requestSignInCode(rawEmail: string, deps: OtpDeps): Promis
   if (lookupError) {
     // Not "not on the roster": the server itself is misconfigured (e.g. SUPABASE_SECRET_KEY holds the
     // wrong key, or the database files weren't run). The visitor still sees the same generic message.
-    deps.onSendError?.(`roster lookup failed (${lookupError.code ?? lookupError.message}). Check SUPABASE_SECRET_KEY is the Secret key (sb_secret_...) and that both migrations were run. ${lookupError.message}`);
+    deps.onSendError?.(`roster lookup failed (${lookupError.code ?? lookupError.message}). Either SUPABASE_SECRET_KEY is not the Secret key (sb_secret_...), or the database files in supabase/migrations/ were not all run (the third one grants the table permissions). ${lookupError.message}`);
     return 'lookup_failed';
   }
   if (!user || !user.active || user.is_fake) return 'not_on_roster';

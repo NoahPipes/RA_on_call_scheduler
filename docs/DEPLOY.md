@@ -4,7 +4,7 @@ Goal: the app at a public address (e.g. `https://ra-oncall.vercel.app`) that RAs
 open on their phones, using your Supabase project and your email domain.
 
 **Before this:** finish [`SETUP.md`](SETUP.md) Parts B and C (Supabase project,
-both database files, sign-in settings, your Resend email domain). Testing on
+all three database files, sign-in settings, your Resend email domain). Testing on
 your laptop first (Part B6) is strongly recommended.
 
 ---

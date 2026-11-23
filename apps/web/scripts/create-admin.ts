@@ -97,7 +97,7 @@ async function main() {
 
   const admin = createClient<Database>(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  // Check the connection, the key, and that both database files were run.
+  // Check the connection, the key, and that the database files were run.
   console.log(`\nChecking ${url} …`);
   let check;
   try {
@@ -110,14 +110,21 @@ async function main() {
     if (/fetch failed|ENOTFOUND|ECONNREFUSED|EAI_AGAIN|network/i.test(msg)) {
       fail([`Couldn't reach ${url}.`, 'Check NEXT_PUBLIC_SUPABASE_URL for typos, your internet connection, and that the Supabase project is not paused (open the dashboard and click Restore if it is).']);
     }
-    if (/Invalid API key|JWT|apikey|401|unauthorized|42501|permission denied/i.test(msg)) {
+    if (/42501|permission denied/i.test(msg)) {
+      fail([
+        'Supabase says "permission denied" on the users table.',
+        'Most likely the THIRD database file has not been run: in Supabase → SQL Editor, run supabase/migrations/20261123000000_grant_api_roles.sql (SETUP.md, step B2).',
+        'If you already ran it, check SUPABASE_SECRET_KEY is the Secret key (sb_secret_…), not the publishable key.',
+      ]);
+    }
+    if (/Invalid API key|JWT|apikey|401|unauthorized/i.test(msg)) {
       fail(['Supabase rejected SUPABASE_SECRET_KEY.', 'Copy the Secret key again (Project Settings → API Keys → reveal) with no extra spaces or quotes.']);
     }
     if (/is_fake/.test(msg)) {
       fail(['The second database file has not been run yet.', 'In Supabase → SQL Editor, run supabase/migrations/20261121000000_submissions.sql (SETUP.md, step B2).']);
     }
     if (/PGRST205|42P01|does not exist|schema cache|Could not find the table/i.test(msg)) {
-      fail(['The database tables are missing.', 'In Supabase → SQL Editor, run both files in supabase/migrations/, in order (SETUP.md, step B2).']);
+      fail(['The database tables are missing.', 'In Supabase → SQL Editor, run all the files in supabase/migrations/, in order (SETUP.md, step B2).']);
     }
     fail(['Supabase returned an error while checking the database:', msg]);
   }
