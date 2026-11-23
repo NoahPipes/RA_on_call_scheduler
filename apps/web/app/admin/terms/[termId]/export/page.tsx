@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { card } from '@/components/ui';
+import { requireAdmin } from '@/lib/auth/current';
 import { emailConfigured } from '@/lib/email';
 import { createClient } from '@/lib/supabase/server';
 import { loadMembers, loadTerm } from '@/lib/term/load';
@@ -8,6 +9,7 @@ import { EmailButtons } from './EmailButtons';
 
 export default async function ExportPage({ params }: { params: Promise<{ termId: string }> }) {
   const { termId } = await params;
+  const admin = await requireAdmin();
   const db = await createClient();
   const term = await loadTerm(db, termId);
   if (!term) notFound();
@@ -27,6 +29,23 @@ export default async function ExportPage({ params }: { params: Promise<{ termId:
               <a className={link} href={`/admin/terms/${termId}/export/ics?schedule=${pub.id}`}>Download full schedule (.ics)</a>
               <Link className={link} href={`/print/${pub.id}`} target="_blank">Printable view / PDF</Link>
             </div>
+            <h3 className="mt-4 text-sm font-medium text-slate-600">Outlook meeting invitations (.ics)</h3>
+            <p className="mt-1 text-sm text-slate-600">
+              One event per RA per shift, with you as organizer and the RA as attendee. Import it into Outlook Desktop (a separate review calendar is safest), check a few events,
+              then send the invitations or updates. RAs whose address is a placeholder (@sim.invalid) are left out so nothing bounces.
+            </p>
+            <form method="get" action={`/admin/terms/${termId}/export/invites`} className="mt-2 flex flex-wrap items-end gap-2">
+              <input type="hidden" name="schedule" value={pub.id} />
+              <label className="text-sm">
+                <span className="block text-slate-600">Organizer email</span>
+                <input name="organizer" type="email" defaultValue={admin.email} required className="min-h-11 rounded-lg border border-slate-300 px-3" />
+              </label>
+              <label className="text-sm">
+                <span className="block text-slate-600">Event title</span>
+                <input name="title" defaultValue="RA on call" maxLength={60} className="min-h-11 rounded-lg border border-slate-300 px-3" />
+              </label>
+              <button className="min-h-11 rounded-lg bg-gold px-4 font-semibold text-black" type="submit">Download invitations (.ics)</button>
+            </form>
             <h3 className="mt-4 text-sm font-medium text-slate-600">Calendar file (.ics) for one RA</h3>
             <ul className="mt-1 grid gap-1 md:grid-cols-3">
               {members.map((m) => (
