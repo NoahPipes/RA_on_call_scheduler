@@ -52,10 +52,10 @@ describe('exports', () => {
       usual: { window: parseShiftHours('8pm–8am')!, label: '8pm–8am' },
       finals: { window: parseShiftHours('5pm–8am')!, label: '5pm–8am' },
       timeZone: 'America/Chicago',
-    }).split('\n');
-    expect(csv[0]).toBe('Date,Weekday,Weekend,RAs on call,Finals week,Shift hours,Shift start (local),Shift end (local),Time zone,Number of RAs');
-    expect(csv[1]).toBe('2026-12-13,Sunday,no,A,no,8pm–8am,2026-12-13 20:00,2026-12-14 08:00,America/Chicago,1');
-    expect(csv[2]).toBe('2026-12-14,Monday,no,A; B,yes,5pm–8am,2026-12-14 17:00,2026-12-15 08:00,America/Chicago,2');
+    }, (id) => `${id}@x.test`).split('\n');
+    expect(csv[0]).toBe('Date,Weekday,Weekend,RAs on call,Finals week,Shift hours,Shift start (local),Shift end (local),Time zone,Number of RAs,RA emails');
+    expect(csv[1]).toBe('2026-12-13,Sunday,no,A,no,8pm–8am,2026-12-13 20:00,2026-12-14 08:00,America/Chicago,1,a@x.test');
+    expect(csv[2]).toBe('2026-12-14,Monday,no,A; B,yes,5pm–8am,2026-12-14 17:00,2026-12-15 08:00,America/Chicago,2,a@x.test; b@x.test');
   });
   it('email templates say what the spec asks', () => {
     expect(templates.invite({ firstName: 'Ana', term: 'Fall', deadline: 'Friday', url: 'u' }).text).toContain("You've been added to the on-call scheduler for Fall");
