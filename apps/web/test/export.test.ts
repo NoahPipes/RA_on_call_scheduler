@@ -1,3 +1,4 @@
+import { parseShiftHours } from '@/lib/schedule/hours';
 import { describe, expect, it } from 'vitest';
 import { scheduleCsv } from '@/lib/export/csv';
 import { buildIcs } from '@/lib/export/ics';
@@ -41,6 +42,20 @@ describe('exports', () => {
       (id) => (id === 'a' ? 'Adams, Aaron' : 'Maya'),
     );
     expect(csv).toBe('Date,Weekday,Weekend,RAs on call\n2026-08-27,Thursday,yes,"Adams, Aaron; Maya"\n');
+  });
+  it('CSV with shift info carries hours, finals flag and local start/end', () => {
+    const nights = [
+      { date: '2026-12-13', required: 1, isWeekend: false, lockedRaIds: [], forbiddenRaIds: [] },
+      { date: '2026-12-14', required: 1, isWeekend: false, finals: true, lockedRaIds: [], forbiddenRaIds: [] },
+    ];
+    const csv = scheduleCsv(nights, { '2026-12-13': ['a'], '2026-12-14': ['a', 'b'] }, (id) => id.toUpperCase(), {
+      usual: { window: parseShiftHours('8pm–8am')!, label: '8pm–8am' },
+      finals: { window: parseShiftHours('5pm–8am')!, label: '5pm–8am' },
+      timeZone: 'America/Chicago',
+    }).split('\n');
+    expect(csv[0]).toBe('Date,Weekday,Weekend,RAs on call,Finals week,Shift hours,Shift start (local),Shift end (local),Time zone,Number of RAs');
+    expect(csv[1]).toBe('2026-12-13,Sunday,no,A,no,8pm–8am,2026-12-13 20:00,2026-12-14 08:00,America/Chicago,1');
+    expect(csv[2]).toBe('2026-12-14,Monday,no,A; B,yes,5pm–8am,2026-12-14 17:00,2026-12-15 08:00,America/Chicago,2');
   });
   it('email templates say what the spec asks', () => {
     expect(templates.invite({ firstName: 'Ana', term: 'Fall', deadline: 'Friday', url: 'u' }).text).toContain("You've been added to the on-call scheduler for Fall");
