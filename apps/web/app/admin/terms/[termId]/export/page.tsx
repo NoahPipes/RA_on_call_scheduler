@@ -24,9 +24,10 @@ export default async function ExportPage({ params }: { params: Promise<{ termId:
           <>
             <div className="mt-2 flex flex-wrap gap-2">
               <a className={link} href={`/admin/terms/${termId}/export/csv?schedule=${pub.id}`}>Download CSV</a>
+              <a className={link} href={`/admin/terms/${termId}/export/ics?schedule=${pub.id}`}>Download full schedule (.ics)</a>
               <Link className={link} href={`/print/${pub.id}`} target="_blank">Printable view / PDF</Link>
             </div>
-            <h3 className="mt-4 text-sm font-medium text-slate-600">Calendar file (.ics) per RA</h3>
+            <h3 className="mt-4 text-sm font-medium text-slate-600">Calendar file (.ics) for one RA</h3>
             <ul className="mt-1 grid gap-1 md:grid-cols-3">
               {members.map((m) => (
                 <li key={m.id}>
