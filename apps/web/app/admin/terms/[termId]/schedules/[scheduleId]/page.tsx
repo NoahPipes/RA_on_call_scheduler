@@ -1,6 +1,8 @@
 import type { Assignments, EngineInput } from '@ra/engine';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { loadTerm } from '@/lib/term/load';
+import { termSettingsOf } from '@/lib/term/settings';
 import { ScheduleView } from './ScheduleView';
 
 async function loadSchedule(db: Awaited<ReturnType<typeof createClient>>, id: string) {
@@ -14,15 +16,17 @@ async function loadSchedule(db: Awaited<ReturnType<typeof createClient>>, id: st
   return input ? { id: data.id, rank: data.rank, published: data.is_published, termId: data.term_id, assignments: data.assignments as Assignments, input } : null;
 }
 
-export default async function SchedulePage({ params, searchParams }: { params: Promise<{ termId: string; scheduleId: string }>; searchParams: Promise<{ compare?: string }> }) {
+export default async function SchedulePage({ params, searchParams }: { params: Promise<{ termId: string; scheduleId: string }>; searchParams: Promise<{ compare?: string; view?: string }> }) {
   const { termId, scheduleId } = await params;
-  const { compare } = await searchParams;
+  const { compare, view } = await searchParams;
   const db = await createClient();
   const s = await loadSchedule(db, scheduleId);
   if (!s || s.termId !== termId) notFound();
   const other = compare ? await loadSchedule(db, compare) : null;
   const { data: names } = await db.rpc('term_roster', { t: termId });
   const fullNames = Object.fromEntries((names ?? []).map((n) => [n.id, `${n.first_name} ${n.last_name}`.trim()]));
+  const term = await loadTerm(db, termId);
+  const finalsShiftHours = term ? termSettingsOf(term).finalsShiftHours : '5pm–8am';
   return (
     <ScheduleView
       termId={termId}
@@ -33,6 +37,8 @@ export default async function SchedulePage({ params, searchParams }: { params: P
       initial={s.assignments}
       compare={other ? { id: other.id, rank: other.rank, assignments: other.assignments } : null}
       fullNames={fullNames}
+      initialView={view === 'ra' ? 'ra' : 'calendar'}
+      finalsShiftHours={finalsShiftHours}
     />
   );
 }

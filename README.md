@@ -24,6 +24,17 @@ The full specification is in [`docs/specification.md`](docs/specification.md).
 | 7 | Simulator page, CSV / print / .ics exports, emails, RA schedule views | ✅ |
 | 8 | Deploy + pilot | ✅ code and guides; the deploy and pilot are steps for you |
 
+## Academic calendar, finals week and double nights
+
+On a term's **Settings** tab (or when creating a term, via *Start from an academic calendar*):
+
+- **Breaks** (Thanksgiving/fall recess, spring recess): nights nobody is needed. They are skipped entirely: no shifts, no picks, no blackouts. RAs see them as gray "Break" days.
+- **Finals weeks**: scheduled as usual, but flagged **F** for RAs with the longer shift hours (default 5pm–8am vs 8pm–8am; both are settings). The flag appears on the RA form and calendars, the RA's night list, the calendar (.ics) file, the print view and the "schedule is live" email.
+- **Double-RA nights** (e.g. the first football game): add a date and a count; each slot is shared out like any other shift.
+- **Mizzou 2026–2027 presets** (Fall 2026, Spring 2027) fill in the dates, break and finals week. Their break nights are a judgement call from the registrar's calendar; check them against when your halls close and reopen.
+
+The simulator (page and `npm run sim -- --preset mizzou-fall-2026 --double-first-game`) uses the same settings. Results → *What each RA got* shows every RA's nights as top pick / backup / neutral / blacked out.
+
 ## How it's used
 
 **Admin:** Roster (add RAs) → Terms → New term → Settings (dates, rules, nights)

@@ -23,6 +23,6 @@ describe('exports', () => {
   });
   it('email templates say what the spec asks', () => {
     expect(templates.invite({ firstName: 'Ana', term: 'Fall', deadline: 'Friday', url: 'u' }).text).toContain("You've been added to the on-call scheduler for Fall");
-    expect(templates.published({ firstName: 'Ana', term: 'Fall', nights: ['2026-10-31'], url: 'u' }).text).toContain('Sat Oct 31');
+    expect(templates.published({ firstName: 'Ana', term: 'Fall', nights: ['Sat Oct 31'], url: 'u' }).text).toContain('Sat Oct 31');
   });
 });

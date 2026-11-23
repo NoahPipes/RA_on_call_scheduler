@@ -59,6 +59,9 @@ export type NightOverride = {
   forbiddenRaIds?: RaId[];
 };
 
+/** A labelled run of consecutive dates (inclusive), e.g. "Thanksgiving recess". */
+export type NamedRange = { name: string; start: ISODate; end: ISODate };
+
 /** Everything the admin edits on the Term settings page (section 3). */
 export type TermSettings = {
   startDate: ISODate;
@@ -66,6 +69,18 @@ export type TermSettings = {
   /** ISO date-time; null = no deadline yet. */
   submissionDeadline: string | null;
   excludedDates: ISODate[];
+  /**
+   * Academic breaks (fall/Thanksgiving recess, spring recess...): nights in these
+   * ranges need nobody and are not scheduled. A per-night override can still
+   * force a specific night back in.
+   */
+  breaks: NamedRange[];
+  /** Finals weeks: nights here are flagged for RAs as the longer finals shift. Does not change scheduling. */
+  finalsRanges: NamedRange[];
+  /** Usual shift hours, shown to RAs. */
+  shiftHours: string;
+  /** Shift hours on finals-week nights. */
+  finalsShiftHours: string;
   /** RAs per night unless overridden. */
   defaultRequired: number;
   weekendWeekdays: Weekday[];
@@ -90,6 +105,10 @@ export function defaultTermSettings(startDate: ISODate, endDate: ISODate): TermS
     endDate,
     submissionDeadline: null,
     excludedDates: [],
+    breaks: [],
+    finalsRanges: [],
+    shiftHours: '8pm–8am',
+    finalsShiftHours: '5pm–8am',
     defaultRequired: 1,
     weekendWeekdays: [4, 5, 6],
     weekendQuota,

@@ -25,6 +25,9 @@ Single simulation:
     --weeks N          term length in weeks (default 16)
     --days N           extra days on top of the weeks (default 0)
     --start DATE       first night, YYYY-MM-DD (default 2026-08-24)
+    --preset ID        academic calendar: mizzou-fall-2026 or mizzou-spring-2027 (sets dates, break, finals week)
+    --double-first-game  make the first (simulated) home football Saturday a two-RA night
+    --double-dates D,D   extra two-RA nights, YYYY-MM-DD comma-separated
     --contention X     0 = everyone wants different nights, 1 = everyone wants the same (default 0.5)
     --seed N           random seed for fake RAs and the generator (default 1)
     --runs N           generator run count (default: term setting, 5000)
@@ -125,6 +128,7 @@ async function single(args: string[]): Promise<void> {
     args,
     options: {
       ras: { type: 'string' }, weeks: { type: 'string' }, days: { type: 'string' }, start: { type: 'string' },
+      preset: { type: 'string' }, 'double-first-game': { type: 'boolean' }, 'double-dates': { type: 'string' },
       contention: { type: 'string' }, seed: { type: 'string' }, runs: { type: 'string' }, ms: { type: 'string' },
       details: { type: 'boolean' }, 'no-rules': { type: 'boolean' }, parser: { type: 'string' },
       'llm-comments': { type: 'boolean' },
@@ -138,6 +142,9 @@ async function single(args: string[]): Promise<void> {
     weeks: num(v.weeks, 'weeks') ?? 16,
     extraDays: num(v.days, 'days') ?? 0,
     start: v.start,
+    preset: v.preset,
+    doubleFirstGame: v['double-first-game'],
+    doubleDates: v['double-dates']?.split(',').map((d) => d.trim()).filter(Boolean),
     contention: num(v.contention, 'contention') ?? 0.5,
     seed,
     attachRules: !v['no-rules'],

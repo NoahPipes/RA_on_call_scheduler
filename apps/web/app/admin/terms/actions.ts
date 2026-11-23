@@ -1,6 +1,6 @@
 'use server';
 
-import { defaultTermSettings, isValidISODate, type TermSettings, type Weekday } from '@ra/engine';
+import { checkRanges, defaultTermSettings, findPreset, isValidISODate, type NamedRange, type TermSettings, type Weekday } from '@ra/engine';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/current';
@@ -26,9 +26,15 @@ export async function createTermAction(_p: FormState, form: FormData): Promise<F
   const bad = datesOk(start, end);
   if (bad) return { error: bad };
   const db = await createClient();
+  // An academic calendar preset (e.g. Mizzou Fall 2026) also fills in the breaks and finals week.
+  const preset = findPreset(String(form.get('preset') ?? ''));
+  const settings: TermSettings = {
+    ...defaultTermSettings(start, end),
+    ...(preset ? { breaks: preset.breaks, finalsRanges: preset.finalsRanges } : {}),
+  };
   const { data: term, error } = await db
     .from('terms')
-    .insert({ name, start_date: start, end_date: end, submission_deadline: deadline, settings: settingsToJson(defaultTermSettings(start, end)) })
+    .insert({ name, start_date: start, end_date: end, submission_deadline: deadline, settings: settingsToJson(settings) })
     .select('id')
     .single();
   if (error || !term) return { error: error?.message ?? 'Could not create the term.' };
@@ -181,4 +187,74 @@ export async function setMembershipAction(form: FormData): Promise<void> {
     await db.from('term_members').update({ submitted_at: null }).eq('term_id', termId).eq('user_id', userId);
   }
   revalidatePath(`/admin/terms/${termId}`, 'layout');
+}
+
+
+// ------------------------------------------------------------------ calendar
+
+export type CalendarInput = {
+  termId: string;
+  breaks: NamedRange[];
+  finalsRanges: NamedRange[];
+  shiftHours: string;
+  finalsShiftHours: string;
+};
+
+const cleanRanges = (xs: NamedRange[]): NamedRange[] =>
+  xs.slice(0, 30).map((r) => ({ name: String(r.name ?? '').trim().slice(0, 60), start: String(r.start ?? ''), end: String(r.end ?? '') }));
+
+/** Academic breaks (not scheduled), finals weeks (flagged), and the shift hours shown to RAs. */
+export async function saveCalendarAction(input: CalendarInput): Promise<{ error?: string; ok?: string }> {
+  await requireAdmin();
+  const db = await createClient();
+  const term = await loadTerm(db, input.termId);
+  if (!term) return { error: 'Term not found.' };
+  const breaks = cleanRanges(input.breaks);
+  const finalsRanges = cleanRanges(input.finalsRanges);
+  const problems = [...checkRanges(breaks, 'Break'), ...checkRanges(finalsRanges, 'Finals week')];
+  if (problems.length) return { error: problems.join(' ') };
+  const shiftHours = String(input.shiftHours ?? '').trim().slice(0, 30);
+  const finalsShiftHours = String(input.finalsShiftHours ?? '').trim().slice(0, 30);
+  if (!shiftHours || !finalsShiftHours) return { error: 'Enter the shift hours (for example 8pm–8am).' };
+  const current = termSettingsOf(term);
+  const { error } = await db
+    .from('terms')
+    .update({ settings: settingsToJson({ ...current, breaks, finalsRanges, shiftHours, finalsShiftHours }) })
+    .eq('id', input.termId);
+  if (error) return { error: error.message };
+  revalidatePath(`/admin/terms/${input.termId}`, 'layout');
+  return { ok: 'Saved. Break nights are no longer scheduled; finals nights are flagged for RAs.' };
+}
+
+/**
+ * Set how many RAs a night needs (2+ for a double night, e.g. the first football game),
+ * or null to go back to the default. Locks and forbids on that night are kept.
+ */
+export async function setDoubleNightAction(input: { termId: string; date: string; count: number | null }): Promise<{ error?: string }> {
+  await requireAdmin();
+  const db = await createClient();
+  const term = await loadTerm(db, input.termId);
+  if (!term) return { error: 'Term not found.' };
+  if (!isValidISODate(input.date) || input.date < term.start_date || input.date > term.end_date) {
+    return { error: `Pick a date between ${term.start_date} and ${term.end_date}.` };
+  }
+  if (input.count !== null && (!Number.isInteger(input.count) || input.count < 2 || input.count > 6)) {
+    return { error: 'A double night needs 2 to 6 RAs.' };
+  }
+  const { data: existing } = await db.from('night_overrides').select('*').eq('term_id', input.termId).eq('date', input.date).maybeSingle();
+  const keepsOthers = !!existing && (existing.is_weekend !== null || existing.locked_user_ids.length > 0 || existing.forbidden_user_ids.length > 0);
+  const { error } =
+    input.count === null && !keepsOthers
+      ? await db.from('night_overrides').delete().eq('term_id', input.termId).eq('date', input.date)
+      : await db.from('night_overrides').upsert({
+          term_id: input.termId,
+          date: input.date,
+          required_count: input.count,
+          is_weekend: existing?.is_weekend ?? null,
+          locked_user_ids: existing?.locked_user_ids ?? [],
+          forbidden_user_ids: existing?.forbidden_user_ids ?? [],
+        });
+  if (error) return { error: error.message };
+  revalidatePath(`/admin/terms/${input.termId}`, 'layout');
+  return {};
 }

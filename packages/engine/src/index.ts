@@ -1,7 +1,8 @@
 export * from './types';
 export * from './settings';
 export * from './dates';
-export { buildNights } from './nights';
+export { buildNights, breakOn } from './nights';
+export { ACADEMIC_PRESETS, findPreset, checkRanges, type AcademicPreset } from './calendar';
 export { preflight } from './preflight';
 export { validate } from './validator';
 export { scoreSchedule, countTightPairs, isClumped } from './score';

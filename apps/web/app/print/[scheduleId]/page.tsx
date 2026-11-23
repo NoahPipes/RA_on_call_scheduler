@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/current';
 import { loadScheduleForView, nightsFor } from '@/lib/schedule/published';
 import { createClient } from '@/lib/supabase/server';
+import { nightNote } from '@/lib/schedule/notes';
+import { termSettingsOf } from '@/lib/term/settings';
 import { PrintButton } from './PrintButton';
 
 export default async function PrintPage({ params }: { params: Promise<{ scheduleId: string }> }) {
@@ -15,6 +17,7 @@ export default async function PrintPage({ params }: { params: Promise<{ schedule
   if (!view?.schedule) notFound();
   const { term, schedule, nights, names } = view;
   const people = Object.entries(names).sort((a, b) => a[1].localeCompare(b[1]));
+  const hours = termSettingsOf(term);
   return (
     <main className="mx-auto max-w-3xl bg-white p-6 text-sm print:p-0">
       <div className="flex items-center justify-between print:hidden">
@@ -23,12 +26,12 @@ export default async function PrintPage({ params }: { params: Promise<{ schedule
       </div>
       <h1 className="mt-4 text-xl font-bold">{term.name}: RA on-call schedule</h1>
       <p className="text-slate-600">
-        {term.start_date} to {term.end_date}
+        {term.start_date} to {term.end_date} · usual shift {hours.shiftHours}
         {!schedule.is_published && ' · DRAFT (not published)'}
       </p>
       <table className="mt-4 w-full border-collapse">
         <thead>
-          <tr className="border-b-2 border-slate-800 text-left"><th className="py-1">Date</th><th>Night</th><th>On call</th></tr>
+          <tr className="border-b-2 border-slate-800 text-left"><th className="py-1">Date</th><th>Night</th><th>On call</th><th>Notes</th></tr>
         </thead>
         <tbody>
           {nights.map((n) => (
@@ -36,6 +39,7 @@ export default async function PrintPage({ params }: { params: Promise<{ schedule
               <td className="py-1 font-mono">{n.date}</td>
               <td>{WEEKDAY_NAMES[weekdayOf(n.date)]}</td>
               <td>{(schedule.assignments[n.date] ?? []).map((id) => names[id] ?? '?').join(', ')}</td>
+              <td className="text-xs">{nightNote(n, hours) ?? ''}</td>
             </tr>
           ))}
         </tbody>

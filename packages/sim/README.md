@@ -12,6 +12,7 @@ npm run sim -- --ras 16 --weeks 16 --contention 0.6 --seed 42
 npm run sim -- --ras 15 --contention 0.9 --details          # per-RA table
 npm run sim -- --ras 16 --ms 5000                            # 5-second budget instead of 30
 npm run sim -- --save-input input.json --save-output out.json
+npm run sim -- --preset mizzou-fall-2026 --double-first-game   # Mizzou calendar: break, finals week, a two-RA game night
 npm run sim -- --help
 ```
 

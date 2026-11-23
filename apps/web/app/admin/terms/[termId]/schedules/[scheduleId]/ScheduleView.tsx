@@ -8,6 +8,7 @@ import { MonthCalendar, dayOfMonth } from '@/components/MonthCalendar';
 import { btnPrimary, btnSecondary, card } from '@/components/ui';
 import { differingNights, summarize } from '@/lib/schedule/summary';
 import { publishAction, saveEditsAction } from '../../run-actions';
+import { RaOutcomes } from './RaOutcomes';
 
 type Props = {
   termId: string;
@@ -18,13 +19,16 @@ type Props = {
   initial: Assignments;
   compare: { id: string; rank: number; assignments: Assignments } | null;
   fullNames: Record<string, string>;
+  initialView: 'calendar' | 'ra';
+  finalsShiftHours: string;
 };
 const STATUS_CLS = { met: 'bg-green-100 text-green-900', partial: 'bg-amber-100 text-amber-900', missed: 'bg-red-100 text-red-900' };
 
-export function ScheduleView({ termId, scheduleId, rank, published, input, initial, compare, fullNames }: Props) {
+export function ScheduleView({ termId, scheduleId, rank, published, input, initial, compare, fullNames, initialView, finalsShiftHours }: Props) {
   const router = useRouter();
   const [assignments, setAssignments] = useState<Assignments>(initial);
   const [editing, setEditing] = useState(false);
+  const [view, setView] = useState<'calendar' | 'ra'>(initialView);
   const [selected, setSelected] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string>('');
   const [msg, setMsg] = useState<string | null>(null);
@@ -86,7 +90,7 @@ export function ScheduleView({ termId, scheduleId, rank, published, input, initi
         </h2>
         <div className="flex flex-wrap gap-2">
           {!editing ? (
-            <button type="button" className={btnSecondary} onClick={() => setEditing(true)}>Edit by hand</button>
+            <button type="button" className={btnSecondary} onClick={() => (setView('calendar'), setEditing(true))}>Edit by hand</button>
           ) : (
             <>
               <button type="button" className={btnSecondary} disabled={pending || !dirty} onClick={() => save(true)}>Save as new schedule</button>
@@ -119,6 +123,25 @@ export function ScheduleView({ termId, scheduleId, rank, published, input, initi
         </div>
       )}
 
+      <div className="inline-flex rounded-xl bg-slate-200 p-1" role="tablist" aria-label="View">
+        {([['calendar', 'Calendar'], ['ra', 'What each RA got']] as const).map(([v, l]) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            disabled={editing && v === 'ra'}
+            className={`min-h-11 rounded-lg px-4 text-sm font-medium ${view === v ? 'bg-white shadow-sm' : 'text-slate-600'} disabled:opacity-40`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+
+      {view === 'ra' && <RaOutcomes input={input} assignments={assignments} fullNames={fullNames} finalsShiftHours={finalsShiftHours} />}
+
+      {view === 'calendar' && (
       <section className={card}>
         <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
           <label>
@@ -145,7 +168,10 @@ export function ScheduleView({ termId, scheduleId, rank, published, input, initi
                 onClick={() => editing && setSelected(d)}
                 className={`flex h-14 w-full flex-col items-center overflow-hidden rounded-lg px-0.5 pt-1 text-[11px] leading-tight ring-1 ${badNights.has(d) ? 'ring-2 ring-red-600' : 'ring-slate-200'} ${hl ? 'bg-brand text-white' : diff.has(d) ? 'bg-yellow-100' : n.isWeekend ? 'bg-amber-50' : 'bg-white'} ${selected === d ? 'outline outline-2 outline-brand' : ''}`}
               >
-                <span className="text-slate-400">{dayOfMonth(d)}</span>
+                <span className="text-slate-400">
+                  {dayOfMonth(d)}
+                  {n.finals && <span title="Finals week: longer shift" className="ml-1 rounded bg-amber-500 px-1 text-[8px] font-bold text-white">F</span>}
+                </span>
                 {ids.map((id) => <span key={id} className="w-full truncate">{name(id)}</span>)}
                 {compare && diff.has(d) && <span className="w-full truncate text-slate-500">({(compare.assignments[d] ?? []).map(name).join(', ')})</span>}
               </button>
@@ -153,6 +179,7 @@ export function ScheduleView({ termId, scheduleId, rank, published, input, initi
           }}
         />
       </section>
+      )}
 
       {editing && selected && nightByDate.get(selected) && (
         <section className={`${card} fixed inset-x-0 bottom-0 z-20 max-h-[60dvh] overflow-y-auto rounded-b-none md:static md:rounded-2xl`}>

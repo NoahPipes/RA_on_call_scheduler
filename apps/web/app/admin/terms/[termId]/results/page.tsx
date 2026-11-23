@@ -62,6 +62,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ termId
                         <td>{rules.length ? `${rules.filter((r) => r.status === 'met').length}/${rules.length}` : '–'}</td>
                         <td className="text-right">
                           <Link href={`/admin/terms/${termId}/schedules/${s.id}`} className="inline-flex min-h-11 items-center px-2 text-brand">Open</Link>
+                          <Link href={`/admin/terms/${termId}/schedules/${s.id}?view=ra`} className="inline-flex min-h-11 items-center px-2 text-brand">What each RA got</Link>
                           {top && top.id !== s.id && (
                             <Link href={`/admin/terms/${termId}/schedules/${s.id}?compare=${top.id}`} className="inline-flex min-h-11 items-center px-2 text-brand">Compare with #1</Link>
                           )}

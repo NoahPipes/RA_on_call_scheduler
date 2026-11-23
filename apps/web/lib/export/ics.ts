@@ -7,7 +7,15 @@ import { addDays } from '@ra/engine';
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 const compact = (d: string) => d.replace(/-/g, '');
 
-export function buildIcs(opts: { calendarName: string; nights: string[]; summary: string; uidPrefix: string; stamp?: Date }): string {
+export function buildIcs(opts: {
+  calendarName: string;
+  nights: string[];
+  summary: string;
+  uidPrefix: string;
+  stamp?: Date;
+  /** Optional per-night extras: a different title and a description (shift hours, partner...). */
+  notes?: Record<string, { summary?: string; description?: string }>;
+}): string {
   const stamp = (opts.stamp ?? new Date()).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const lines = [
     'BEGIN:VCALENDAR',
@@ -24,7 +32,8 @@ export function buildIcs(opts: { calendarName: string; nights: string[]; summary
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(d)}`,
       `DTEND;VALUE=DATE:${compact(addDays(d, 1))}`,
-      `SUMMARY:${esc(opts.summary)}`,
+      `SUMMARY:${esc(opts.notes?.[d]?.summary ?? opts.summary)}`,
+      ...(opts.notes?.[d]?.description ? [`DESCRIPTION:${esc(opts.notes[d]!.description!)}`] : []),
       'TRANSP:TRANSPARENT',
       'END:VEVENT',
     );

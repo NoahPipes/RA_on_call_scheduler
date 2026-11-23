@@ -3,6 +3,8 @@
 import { requireAdmin } from '@/lib/auth/current';
 import { appUrl, formatDeadline, sendEmails, type Email } from '@/lib/email';
 import { templates } from '@/lib/email-templates';
+import { describeShift } from '@/lib/schedule/notes';
+import { termSettingsOf } from '@/lib/term/settings';
 import { loadScheduleForView, nightsFor } from '@/lib/schedule/published';
 import { createClient } from '@/lib/supabase/server';
 import { loadMembers, loadTerm } from '@/lib/term/load';
@@ -25,9 +27,23 @@ export async function sendTermEmailsAction(termId: string, kind: EmailKind): Pro
   } else {
     const view = await loadScheduleForView(db, termId);
     if (!view?.schedule) return { message: 'Publish a schedule first.' };
+    const hours = termSettingsOf(term);
+    const nightByDate = new Map(view.nights.map((n) => [n.date, n]));
     emails = members.map((m) => ({
       to: m.email,
-      ...templates.published({ firstName: m.firstName, term: term.name, nights: nightsFor(view.schedule!.assignments, m.id), url: `${appUrl()}/terms/${termId}/schedule` }),
+      ...templates.published({
+        firstName: m.firstName,
+        term: term.name,
+        nights: nightsFor(view.schedule!.assignments, m.id).map((d) =>
+          describeShift(
+            nightByDate.get(d),
+            d,
+            hours,
+            (view.schedule!.assignments[d] ?? []).filter((id) => id !== m.id).map((id) => (view.names[id] ?? '').split(' ')[0] ?? '').filter(Boolean),
+          ),
+        ),
+        url: `${appUrl()}/terms/${termId}/schedule`,
+      }),
     }));
   }
   if (emails.length === 0) return { message: 'Nobody to email.' };

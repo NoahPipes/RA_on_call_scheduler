@@ -50,6 +50,10 @@ export default async function PreferencesPage({ params }: { params: Promise<{ te
           comment: comment?.text ?? '',
         }}
         rosterNames={(names ?? []).filter((n) => n.id !== user.id).map((n) => n.first_name)}
+        breaks={settings.breaks}
+        finalsRanges={settings.finalsRanges}
+        shiftHours={settings.shiftHours}
+        finalsShiftHours={settings.finalsShiftHours}
       />
     </AppShell>
   );

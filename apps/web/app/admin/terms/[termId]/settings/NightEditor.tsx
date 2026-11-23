@@ -77,6 +77,7 @@ export function NightEditor({ termId, start, end, nights, overrides, defaultRequ
               >
                 {dayOfMonth(d)}
                 {n && n.required > 1 && <sup>×{n.required}</sup>}
+                {n?.finals && <sup className="ml-0.5 text-amber-700">F</sup>}
                 {(ov?.locked_user_ids?.length ?? 0) > 0 && <span className="text-[10px]">🔒</span>}
               </button>
             );

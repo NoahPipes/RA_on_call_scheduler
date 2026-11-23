@@ -12,6 +12,7 @@ import {
   addDays,
   buildNights,
   checkSubmission,
+  findPreset,
   createRng,
   dayNumber,
   defaultTermSettings,
@@ -80,6 +81,12 @@ export type SimOptions = {
   start?: ISODate;
   weeks?: number;
   extraDays?: number;
+  /** An academic calendar preset id (e.g. "mizzou-fall-2026"): sets the dates, breaks and finals week. Overrides start/weeks/extraDays. */
+  preset?: string;
+  /** Make the first (simulated) home football Saturday a two-RA night. Default false. */
+  doubleFirstGame?: boolean;
+  /** Extra two-RA nights (dates inside the term). */
+  doubleDates?: ISODate[];
   /** Term setting overrides (blackout range, weekend days, etc.). */
   term?: Partial<TermSettings>;
   overrides?: NightOverride[];
@@ -112,6 +119,10 @@ export type Simulation = {
   nights: Night[];
   counts: PickCounts;
   hotNights: ISODate[];
+  /** Nights needing more than one RA (the sandbox stores these as night overrides). */
+  doubleNights: ISODate[];
+  /** Every per-night override used to build the nights (including the double nights). */
+  overrides: NightOverride[];
   ras: SimRa[];
   input: EngineInput;
 };
@@ -123,16 +134,39 @@ export function simulate(opts: SimOptions): Simulation {
   if (!Number.isInteger(opts.ras) || opts.ras < 1) throw new Error('ras must be a positive whole number');
   const knobs: SimKnobs = { ...DEFAULT_SIM_KNOBS, ...opts.knobs };
   const rng = createRng(opts.seed);
-  const start = opts.start ?? DEFAULT_SIM_START;
+  const preset = opts.preset ? findPreset(opts.preset) : undefined;
+  if (opts.preset && !preset) throw new Error(`Unknown calendar preset "${opts.preset}"`);
+  const start = preset?.start ?? opts.start ?? DEFAULT_SIM_START;
   const days = (opts.weeks ?? 16) * 7 + (opts.extraDays ?? 0);
-  const term: TermSettings = { ...defaultTermSettings(start, addDays(start, days - 1)), ...opts.term };
-  const nights = buildNights(term, opts.overrides ?? []);
+  const end = preset?.end ?? addDays(start, days - 1);
+  const term: TermSettings = {
+    ...defaultTermSettings(start, end),
+    ...(preset ? { breaks: preset.breaks, finalsRanges: preset.finalsRanges } : {}),
+    ...opts.term,
+  };
+  const overrides: NightOverride[] = [...(opts.overrides ?? [])];
+  const nights = buildNights(term, overrides);
   const N = nights.length;
-  const counts = pickCounts(term, nights, opts.ras);
   const c = opts.contention;
 
   // Shared popularity profile + hot nights.
-  const hot = pickHotNights(nights, term, knobs, rng);
+  const { hot, football } = pickHotNights(nights, term, knobs, rng);
+
+  // Two-RA nights. The first football game of the season is typically covered by two RAs.
+  const doubleNights = new Set<ISODate>(nights.filter((n) => n.required > 1).map((n) => n.date));
+  const addDouble = (date: ISODate | undefined) => {
+    const night = date ? nights.find((n) => n.date === date) : undefined;
+    if (!night || night.required > 1) return;
+    night.required = 2;
+    doubleNights.add(night.date);
+    const o = overrides.find((x) => x.date === night.date);
+    if (o) o.required = 2;
+    else overrides.push({ date: night.date, required: 2 });
+  };
+  if (opts.doubleFirstGame) addDouble(football[0]);
+  for (const d of opts.doubleDates ?? []) addDouble(d);
+  // Pick counts depend on the total number of slots, so they come after the double nights.
+  const counts = pickCounts(term, nights, opts.ras);
   const hotIdx = new Set(hot.map((d) => nights.findIndex((n) => n.date === d)));
   const popularity = nights.map((_, i) => (hotIdx.has(i) ? knobs.hotPopularity : 0.3 + rng.next() * 1.4));
 
@@ -248,18 +282,18 @@ export function simulate(opts: SimOptions): Simulation {
     })),
     settings,
   };
-  return { options: opts, term, nights, counts, hotNights: hot, ras, input };
+  return { options: opts, term, nights, counts, hotNights: hot, doubleNights: [...doubleNights].sort(), overrides, ras, input };
 }
 
 // ---------------------------------------------------------------------------
 
-function pickHotNights(nights: Night[], term: TermSettings, k: SimKnobs, rng: Rng): ISODate[] {
+function pickHotNights(nights: Night[], term: TermSettings, k: SimKnobs, rng: Rng): { hot: ISODate[]; football: ISODate[] } {
   const hot = new Set<ISODate>();
   const dates = new Set(nights.map((n) => n.date));
   // Halloween in any year the term covers.
   for (const n of nights) if (n.date.endsWith('-10-31')) hot.add(n.date);
-  // Night before break: the night before the first excluded date, else the Wednesday before Thanksgiving.
-  const firstExcluded = [...term.excludedDates].sort()[0];
+  // Night before break: the night before the first excluded date or break, else the Wednesday before Thanksgiving.
+  const firstExcluded = [...term.excludedDates, ...(term.breaks ?? []).map((b) => b.start)].sort()[0];
   if (firstExcluded && dates.has(addDays(firstExcluded, -1))) hot.add(addDays(firstExcluded, -1));
   else {
     for (const n of nights) {
@@ -270,8 +304,9 @@ function pickHotNights(nights: Night[], term: TermSettings, k: SimKnobs, rng: Rn
   }
   // Home football Saturdays.
   const saturdays = rng.shuffle(nights.filter((n) => weekdayOf(n.date) === 6).map((n) => n.date));
-  for (const d of saturdays.slice(0, k.hotSaturdays)) hot.add(d);
-  return [...hot].sort();
+  const football = saturdays.slice(0, k.hotSaturdays).sort();
+  for (const d of football) hot.add(d);
+  return { hot: [...hot].sort(), football };
 }
 
 function drawBlackouts(N: number, counts: PickCounts, hotIdx: Set<number>, k: SimKnobs, rng: Rng): Set<number> {

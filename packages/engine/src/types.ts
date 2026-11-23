@@ -21,6 +21,12 @@ export type Night = {
   lockedRaIds: RaId[];
   /** Admin bans for this night. */
   forbiddenRaIds: RaId[];
+  /**
+   * Finals-week night: the shift runs longer (e.g. 5pm–8am instead of 8pm–8am).
+   * Informational only: the algorithm treats it like any other night. Only
+   * present when true.
+   */
+  finals?: boolean;
 };
 
 // ---------------------------------------------------------------------------

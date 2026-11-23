@@ -1,5 +1,5 @@
 /** Simulation report (spec 10.3): computed as data, then formatted for the terminal. */
-import { formatDate, type EngineOutput } from '@ra/engine';
+import { dayNumber, formatDate, type EngineOutput } from '@ra/engine';
 import { PERSONA_LABELS, PERSONAS, type Persona } from './personas';
 import type { Simulation } from './simulate';
 
@@ -43,6 +43,10 @@ export type SimReport = {
   seed: number;
   personas: Record<Persona, number>;
   hotNights: string[];
+  /** Nights skipped because of academic breaks / excluded dates. */
+  excludedNights: number;
+  finalsNights: number;
+  doubleNights: string[];
   submissionsWithErrors: number;
   submissionsWithWarnings: number;
   feasible: boolean;
@@ -147,6 +151,9 @@ export function buildReport(sim: Simulation, out: EngineOutput): SimReport {
     seed: sim.options.seed,
     personas,
     hotNights: sim.hotNights,
+    excludedNights: dayCount(sim.term.startDate, sim.term.endDate) - sim.nights.length,
+    finalsNights: sim.nights.filter((n) => n.finals).length,
+    doubleNights: sim.doubleNights,
     submissionsWithErrors: sim.ras.filter((r) => r.check.errors.length > 0).length,
     submissionsWithWarnings: sim.ras.filter((r) => r.check.warnings.length > 0).length,
     feasible: out.feasibility.ok,
@@ -180,6 +187,10 @@ export function formatReport(r: SimReport, opts: { details?: boolean } = {}): st
         .join(' · '),
   );
   L.push(`Hot nights: ${r.hotNights.map(fmt).join(', ') || 'none'}`);
+  L.push(
+    `Calendar:   ${r.excludedNights} night(s) skipped for breaks · ${r.finalsNights} finals-week night(s) · ` +
+      `${r.doubleNights.length ? `two-RA nights: ${r.doubleNights.map(fmt).join(', ')}` : 'no two-RA nights'}`,
+  );
   L.push(
     `Fake submissions: ${r.ras - r.submissionsWithErrors}/${r.ras} pass form validation` +
       (r.submissionsWithWarnings ? ` (${r.submissionsWithWarnings} with back-to-back warnings)` : ''),
@@ -249,4 +260,8 @@ export function formatReport(r: SimReport, opts: { details?: boolean } = {}): st
 
 function fmt(d: string): string {
   return d ? formatDate(d) : '?';
+}
+
+function dayCount(start: string, end: string): number {
+  return dayNumber(end) - dayNumber(start) + 1;
 }

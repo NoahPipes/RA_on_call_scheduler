@@ -30,14 +30,17 @@ export function FullSchedule({ nights, assignments, names, me, start, end }: { n
             const mine = ids.includes(me);
             return (
               <div className={`flex h-14 flex-col items-center overflow-hidden rounded-lg px-0.5 pt-1 text-[11px] leading-tight ring-1 ring-slate-200 ${mine ? 'bg-brand text-white' : n.isWeekend ? 'bg-amber-50' : 'bg-white'} ${filter && shown.length === 0 ? 'opacity-30' : ''}`}>
-                <span className={mine ? 'text-white/70' : 'text-slate-400'}>{dayOfMonth(d)}</span>
+                <span className={mine ? 'text-white/70' : 'text-slate-400'}>
+                  {dayOfMonth(d)}
+                  {n.finals && <span title="Finals week: longer shift" className="ml-1 rounded bg-amber-500 px-1 text-[8px] font-bold text-white">F</span>}
+                </span>
                 {shown.map((id) => <span key={id} className="w-full truncate text-center">{first(id)}</span>)}
               </div>
             );
           }}
         />
       </div>
-      <p className="mt-2 text-xs text-slate-500">Your nights are dark blue. Shaded = weekend.</p>
+      <p className="mt-2 text-xs text-slate-500">Your nights are dark blue. Shaded = weekend. F = finals-week (longer) shift.</p>
     </section>
   );
 }

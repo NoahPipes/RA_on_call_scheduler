@@ -1,6 +1,6 @@
 'use client';
 
-import { checkSubmission, type Night, type PickCounts } from '@ra/engine';
+import { breakOn, checkSubmission, formatDate, type NamedRange, type Night, type PickCounts } from '@ra/engine';
 import { useMemo, useState, useTransition } from 'react';
 import { LocalTime } from '@/components/LocalTime';
 import { MonthCalendar, dayOfMonth } from '@/components/MonthCalendar';
@@ -36,6 +36,10 @@ type Props = {
   submittedAt: string | null;
   initial: SubmissionPayload;
   rosterNames: string[];
+  breaks: NamedRange[];
+  finalsRanges: NamedRange[];
+  shiftHours: string;
+  finalsShiftHours: string;
 };
 
 export function PreferenceForm(p: Props) {
@@ -51,6 +55,9 @@ export function PreferenceForm(p: Props) {
   const [dirty, setDirty] = useState(false);
   const [pending, startTransition] = useTransition();
   const nightByDate = useMemo(() => new Map(p.nights.map((n) => [n.date, n])), [p.nights]);
+  const finalsNights = p.nights.filter((n) => n.finals);
+  const doubleNights = p.nights.filter((n) => n.required > 1);
+  const breakCount = p.breaks.filter((b) => b.start && b.end).length;
 
   const payload = (): SubmissionPayload => {
     const by = (k: Kind) => [...marks].filter(([, v]) => v === k).map(([d]) => d).sort();
@@ -127,6 +134,26 @@ export function PreferenceForm(p: Props) {
         </div>
       </div>
 
+      {(finalsNights.length > 0 || doubleNights.length > 0 || breakCount > 0) && (
+        <div className="space-y-1 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          {finalsNights.length > 0 && (
+            <p>
+              <b>Finals week:</b> shifts on {rangeText(finalsNights)} run <b>{p.finalsShiftHours}</b> instead of the usual {p.shiftHours}. They are marked <span className="rounded bg-amber-500 px-1 text-[10px] font-bold text-white">F</span> on the calendar.
+            </p>
+          )}
+          {doubleNights.length > 0 && (
+            <p>
+              <b>Two RAs on call</b> (marked <span className="rounded bg-purple-600 px-1 text-[10px] font-bold text-white">×2</span>): {doubleNights.map((n) => formatDate(n.date)).join(', ')}. Each of the two needs a slot.
+            </p>
+          )}
+          {breakCount > 0 && (
+            <p>
+              <b>No shifts during breaks:</b> {p.breaks.map((b) => `${b.name || 'Break'} (${formatDate(b.start)} – ${formatDate(b.end)})`).join('; ')}. You don&apos;t need to mark those days.
+            </p>
+          )}
+        </div>
+      )}
+
       <div className={card}>
         <MonthCalendar
           start={p.start}
@@ -135,6 +162,15 @@ export function PreferenceForm(p: Props) {
           renderDay={(d, inRange) => {
             const n = nightByDate.get(d);
             if (!inRange || !n) {
+              const br = inRange ? breakOn(p, d) : undefined;
+              if (br) {
+                return (
+                  <div title={`${br.name}: no shift needed`} className="flex h-11 flex-col items-center justify-center rounded-lg bg-slate-100 text-sm leading-none text-slate-400">
+                    <span>{dayOfMonth(d)}</span>
+                    <span className="mt-0.5 text-[9px] uppercase tracking-wide">Break</span>
+                  </div>
+                );
+              }
               return <div className="flex h-11 items-center justify-center rounded-lg text-sm text-slate-300">{dayOfMonth(d)}</div>;
             }
             const k = marks.get(d);
@@ -143,17 +179,19 @@ export function PreferenceForm(p: Props) {
                 type="button"
                 onClick={() => tap(d)}
                 disabled={!p.open}
-                aria-label={`${d}${k ? ` ${k}` : ''}${n.isWeekend ? ' weekend' : ''}`}
+                aria-label={`${d}${k ? ` ${k}` : ''}${n.isWeekend ? ' weekend' : ''}${n.finals ? ` finals week ${p.finalsShiftHours}` : ''}${n.required > 1 ? ` ${n.required} RAs` : ''}`}
                 className={`relative flex h-11 w-full flex-col items-center justify-center rounded-lg text-sm leading-none ${k ? DAY_STYLE[k] : n.isWeekend ? 'bg-amber-100 text-slate-900' : 'bg-white text-slate-900 ring-1 ring-slate-200'}`}
               >
                 <span>{dayOfMonth(d)}</span>
                 {k && <span className="mt-0.5 text-[10px] font-bold no-underline">{LETTER[k]}</span>}
+                {n.finals && <span className="absolute right-0.5 top-0.5 rounded bg-amber-500 px-1 text-[8px] font-bold leading-3 text-white no-underline">F</span>}
+                {n.required > 1 && <span className="absolute left-0.5 top-0.5 rounded bg-purple-600 px-1 text-[8px] font-bold leading-3 text-white no-underline">×{n.required}</span>}
               </button>
             );
           }}
         />
         <p className="mt-3 text-xs text-slate-500">
-          Shaded = weekend night. T = top pick (green), B = backup (blue), X = blackout (gray). Tap a marked day again to clear it.
+          Shaded = weekend night. T = top pick (green), B = backup (blue), X = blackout (gray). F = finals-week shift ({p.finalsShiftHours}), ×2 = two RAs on call, gray &quot;Break&quot; = no shift needed. Tap a marked day again to clear it.
         </p>
       </div>
 
@@ -212,4 +250,11 @@ export function PreferenceForm(p: Props) {
       )}
     </div>
   );
+}
+
+
+/** "Mon Dec 14 – Fri Dec 18" for consecutive nights, otherwise the dates joined. */
+function rangeText(nights: Night[]): string {
+  const dates = nights.map((n) => n.date);
+  return dates.length > 1 ? `${formatDate(dates[0]!)} – ${formatDate(dates[dates.length - 1]!)}` : formatDate(dates[0]!);
 }
