@@ -29,6 +29,7 @@
     "@ra/sim": "*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
+    "@vercel/analytics": "^2.0.1",
     "next": "^16.4.6",
     "nodemailer": "^8.0.11",
     "react": "^19.3.1",
