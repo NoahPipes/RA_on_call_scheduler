@@ -1,6 +1,5 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Rule } from '@ra/engine';
 import type { Database } from '@/lib/database.types';
 import type { MemberData, OverrideRow, TermRow } from './settings';
 
@@ -52,22 +51,22 @@ export async function loadMembers(db: Db, termId: string): Promise<MemberRow[]> 
     .sort((a, b) => a.firstName.localeCompare(b.firstName) || a.lastName.localeCompare(b.lastName));
 }
 
-/** Active participating members with their preferences and *approved* comment rules. */
+/**
+ * Active participating members with their preferences. Comments no longer become rules here: the AI
+ * scores them against finished schedules on the server (lib/comments/score.ts), so `rules` stays empty.
+ */
 export async function loadEngineMembers(db: Db, termId: string): Promise<MemberData[]> {
   const members = (await loadMembers(db, termId)).filter((m) => m.active && m.participating);
   const { data: prefs } = await db.from('preferences').select('user_id, date, kind').eq('term_id', termId);
-  const { data: comments } = await db.from('comments').select('user_id, parsed_rules, approved').eq('term_id', termId);
   return members.map((m) => {
     const mine = (prefs ?? []).filter((p) => p.user_id === m.id);
-    const c = (comments ?? []).find((x) => x.user_id === m.id);
-    const rules = c?.approved && Array.isArray(c.parsed_rules) ? (c.parsed_rules as unknown as Rule[]) : [];
     return {
       id: m.id,
       name: m.firstName,
       top: mine.filter((p) => p.kind === 'top').map((p) => p.date),
       backup: mine.filter((p) => p.kind === 'backup').map((p) => p.date),
       blackout: mine.filter((p) => p.kind === 'blackout').map((p) => p.date),
-      rules,
+      rules: [],
     };
   });
 }

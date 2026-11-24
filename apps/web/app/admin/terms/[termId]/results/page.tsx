@@ -2,9 +2,12 @@ import Link from 'next/link';
 import type { RaStats } from '@ra/engine';
 import { LocalTime } from '@/components/LocalTime';
 import { card } from '@/components/ui';
+import type { CommentAnalysis } from '@/lib/comments/score';
 import { createClient } from '@/lib/supabase/server';
+import { RescoreButton } from './RescoreButton';
 
-type RuleRes = { status: 'met' | 'partial' | 'missed' };
+// Re-scoring asks the AI about every schedule in the run.
+export const maxDuration = 300;
 
 export default async function ResultsPage({ params }: { params: Promise<{ termId: string }> }) {
   const { termId } = await params;
@@ -12,7 +15,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ termId
   const { data: runs } = await db.from('runs').select('id, started_at, duration_ms, schedules_found, seed, feasibility_report').eq('term_id', termId).order('started_at', { ascending: false }).limit(10);
   const { data: schedules } = await db
     .from('schedules')
-    .select('id, run_id, rank, base_score, comment_score, per_ra_stats, rule_results, is_published')
+    .select('id, run_id, rank, base_score, comment_score, per_ra_stats, comment_analysis, is_published')
     .eq('term_id', termId)
     .order('rank');
   if (!runs?.length) {
@@ -36,17 +39,19 @@ export default async function ResultsPage({ params }: { params: Promise<{ termId
               {(run.feasibility_report as { runs?: number } | null)?.runs ?? '?'} attempts in {((run.duration_ms ?? 0) / 1000).toFixed(0)} s · seed {run.seed} ·
               {' '}{list.length} shortlisted
             </p>
+            <RescoreButton runId={run.id} />
             <div className="-mx-5 mt-3 overflow-x-auto px-5">
               <table className="w-full min-w-[640px] text-sm">
                 <thead className="text-left text-slate-500">
                   <tr>
-                    <th className="py-2">#</th><th>Total</th><th>Top picks (fewest)</th><th>Backups</th><th>Neutral</th><th>Rules met</th><th />
+                    <th className="py-2">#</th><th>Total</th><th>Top picks (fewest)</th><th>Backups</th><th>Neutral</th><th>Comments honoured</th><th />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {list.map((s) => {
                     const stats = Object.values(s.per_ra_stats as Record<string, RaStats>);
-                    const rules = (s.rule_results as RuleRes[]) ?? [];
+                    const analysis = (s.comment_analysis ?? null) as CommentAnalysis | null;
+                    const applicable = analysis?.items.filter((i) => i.applicable) ?? [];
                     return (
                       <tr key={s.id} className={s.is_published ? 'bg-green-50' : ''}>
                         <td className="py-2 font-semibold">
@@ -59,7 +64,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ termId
                         </td>
                         <td>{stats.reduce((a, r) => a + r.backupsGranted, 0)}</td>
                         <td>{stats.reduce((a, r) => a + r.neutrals, 0)}</td>
-                        <td>{rules.length ? `${rules.filter((r) => r.status === 'met').length}/${rules.length}` : '–'}</td>
+                        <td title={analysis?.error}>{analysis?.status === 'scored' ? (applicable.length ? `${applicable.filter((i) => i.status === 'met').length}/${applicable.length}` : '–') : analysis ? 'not scored' : '–'}</td>
                         <td className="text-right">
                           <Link href={`/admin/terms/${termId}/schedules/${s.id}`} className="inline-flex min-h-11 items-center px-2 text-brand">Open</Link>
                           <Link href={`/admin/terms/${termId}/schedules/${s.id}?view=ra`} className="inline-flex min-h-11 items-center px-2 text-brand">What each RA got</Link>

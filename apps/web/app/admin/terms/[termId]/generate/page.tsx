@@ -4,6 +4,9 @@ import { loadEngineMembers, loadOverrides, loadTerm } from '@/lib/term/load';
 import { buildEngineInput, termSettingsOf } from '@/lib/term/settings';
 import { GenerateRunner } from './GenerateRunner';
 
+// Saving a run also has the AI score every shortlisted schedule's comments, which can take a minute or two.
+export const maxDuration = 300;
+
 export default async function GeneratePage({ params }: { params: Promise<{ termId: string }> }) {
   const { termId } = await params;
   const db = await createClient();
@@ -17,7 +20,7 @@ export default async function GeneratePage({ params }: { params: Promise<{ termI
     .eq('term_id', termId)
     .eq('is_participating', true)
     .is('submitted_at', null);
-  const { count: unapproved } = await db.from('comments').select('user_id', { count: 'exact', head: true }).eq('term_id', termId).eq('approved', false).neq('text', '');
+  const { count: commentCount } = await db.from('comments').select('user_id', { count: 'exact', head: true }).eq('term_id', termId).neq('text', '');
   return (
     <GenerateRunner
       termId={termId}
@@ -25,7 +28,8 @@ export default async function GeneratePage({ params }: { params: Promise<{ termI
       generator={termSettingsOf(term).generator}
       status={term.status}
       unsubmitted={unsubmitted ?? 0}
-      unapproved={unapproved ?? 0}
+      commentCount={commentCount ?? 0}
+      aiScoring={!!process.env.ANTHROPIC_API_KEY}
     />
   );
 }

@@ -27,3 +27,20 @@ export function createParserFromEnv(env: Record<string, string | undefined> = pr
   const opts: LlmParserOptions = { model: env.COMMENT_PARSER_MODEL || DEFAULT_PARSER_MODEL };
   return createLlmParser(opts);
 }
+
+export { renderSchedule, indexRanges, type ScoreRequest, type ScoreRa, type ScoreComment, type ScoreBreak, type ScoreEvent, type RenderedSchedule } from './scoring/render';
+export {
+  createLlmScorer,
+  createScorerFromEnv,
+  scoreMany,
+  toItems,
+  summarizeItems,
+  DEFAULT_SCORER_MODEL,
+  type CommentScorer,
+  type CommentScoreItem,
+  type CommentStatus,
+  type ScheduleScoring,
+  type ScoreWeights,
+  type LlmScorerOptions,
+} from './scoring/scorer';
+export { SCORER_SYSTEM_PROMPT } from './scoring/prompt';

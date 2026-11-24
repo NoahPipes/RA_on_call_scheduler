@@ -40,7 +40,7 @@ university email addresses before the real term.
 - [ ] Could everyone mark days with one thumb? Was anything confusing about
       top pick / backup / blackout, or the counters?
 - [ ] **Submissions** tab: does the heatmap match what people told you?
-- [ ] **Comments** tab: are the AI-suggested rules right? Approve them.
+- [ ] **Comments** tab: after you generate, the AI scores each comment against each schedule. Read a few of its one-line reasons: do they match what the RA asked for? (No approval step.)
 
 ## After the deadline
 - [ ] Settings → status **Generating** (locks edits).

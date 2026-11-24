@@ -1,11 +1,12 @@
 'use client';
 
-import { describeRule, formatDate, type Assignments, type EngineInput } from '@ra/engine';
+import { formatDate, type Assignments, type EngineInput } from '@ra/engine';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import { MonthCalendar, dayOfMonth } from '@/components/MonthCalendar';
 import { btnPrimary, btnSecondary, card } from '@/components/ui';
+import type { CommentAnalysis } from '@/lib/comments/score';
 import { differingNights, summarize } from '@/lib/schedule/summary';
 import { publishAction, saveEditsAction } from '../../run-actions';
 import { RaOutcomes } from './RaOutcomes';
@@ -17,14 +18,18 @@ type Props = {
   published: boolean;
   input: EngineInput;
   initial: Assignments;
-  compare: { id: string; rank: number; assignments: Assignments } | null;
+  /** Comment points and the AI's per-comment analysis, as saved with this schedule. */
+  commentScore: number;
+  analysis: CommentAnalysis | null;
+  compare: { id: string; rank: number; assignments: Assignments; commentScore: number; analysis: CommentAnalysis | null } | null;
   fullNames: Record<string, string>;
   initialView: 'calendar' | 'ra';
   finalsShiftHours: string;
 };
-const STATUS_CLS = { met: 'bg-green-100 text-green-900', partial: 'bg-amber-100 text-amber-900', missed: 'bg-red-100 text-red-900' };
+const STATUS_CLS = { met: 'bg-green-100 text-green-900', partial: 'bg-amber-100 text-amber-900', missed: 'bg-red-100 text-red-900', not_applicable: 'bg-slate-100 text-slate-700' };
+const honoured = (a: CommentAnalysis | null) => (a ? `${a.items.filter((i) => i.status === 'met').length}/${a.items.filter((i) => i.applicable).length}` : '–');
 
-export function ScheduleView({ termId, scheduleId, rank, published, input, initial, compare, fullNames, initialView, finalsShiftHours }: Props) {
+export function ScheduleView({ termId, scheduleId, rank, published, input, initial, commentScore, analysis, compare, fullNames, initialView, finalsShiftHours }: Props) {
   const router = useRouter();
   const [assignments, setAssignments] = useState<Assignments>(initial);
   const [editing, setEditing] = useState(false);
@@ -109,12 +114,17 @@ export function ScheduleView({ termId, scheduleId, rank, published, input, initi
       {msg && <p role="status" className="rounded-xl bg-sky-50 p-3 text-sm">{msg}</p>}
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
-        {stat('Total score', sum.totalScore.toFixed(0), other?.totalScore.toFixed(0))}
+        {stat('Total score', (sum.baseScore + commentScore).toFixed(0), other && compare ? (other.baseScore + compare.commentScore).toFixed(0) : undefined)}
         {stat('Top picks (fewest per RA)', `${sum.topsGranted} (${sum.minTops})`, other ? `${other.topsGranted} (${other.minTops})` : undefined)}
         {stat('Backups', sum.backups, other?.backups)}
         {stat('Neutral nights', sum.neutrals, other?.neutrals)}
-        {stat('Comment rules met', `${sum.comments.met}/${sum.comments.results.length}`, other ? `${other.comments.met}/${other.comments.results.length}` : undefined)}
+        {stat('Comments honoured', honoured(analysis), compare ? honoured(compare.analysis) : undefined)}
       </div>
+
+      {analysis && analysis.status !== 'scored' && (
+        <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Comments weren&apos;t scored for this schedule ({analysis.error ?? 'unknown reason'}), so its total is the base score only. Use “Re-score comments” on the Results page.</p>
+      )}
+      {dirty && <p className="rounded-xl bg-sky-50 p-3 text-sm">Comment points shown are from the saved version; they are scored again by AI when you save.</p>}
 
       {sum.violations.length > 0 && (
         <div className="rounded-xl bg-red-50 p-3 text-sm text-red-900">
@@ -211,12 +221,12 @@ export function ScheduleView({ termId, scheduleId, rank, published, input, initi
         <div className="-mx-5 mt-2 overflow-x-auto px-5">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="text-left text-slate-500">
-              <tr><th className="py-2">RA</th><th>Shifts</th><th>Weekends</th><th>Tops</th><th>Backups</th><th>Neutral</th><th>Comment rules</th></tr>
+              <tr><th className="py-2">RA</th><th>Shifts</th><th>Weekends</th><th>Tops</th><th>Backups</th><th>Neutral</th><th>Comments (AI)</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {input.ras.map((r) => {
                 const s = sum.perRa[r.id]!;
-                const rules = sum.comments.results.filter((x) => x.raId === r.id);
+                const mine = analysis?.items.filter((x) => x.raId === r.id) ?? [];
                 return (
                   <tr key={r.id}>
                     <td className="py-2">{fullNames[r.id] ?? r.name}{s.extraShift && <span title="Carries an extra shift"> *</span>}</td>
@@ -227,9 +237,9 @@ export function ScheduleView({ termId, scheduleId, rank, published, input, initi
                     <td>{s.neutrals}</td>
                     <td>
                       <div className="flex flex-wrap gap-1">
-                        {rules.map((x) => (
-                          <span key={x.ruleIndex} className={`rounded px-1.5 py-0.5 text-xs ${STATUS_CLS[x.status]}`} title={`${Math.round(x.satisfaction * 100)}% satisfied`}>
-                            {describeRule(x.rule, (id) => raById.get(id)?.name ?? '?')}
+                        {mine.map((x) => (
+                          <span key={x.raId} className={`rounded px-1.5 py-0.5 text-xs ${STATUS_CLS[x.status]}`} title={x.reason}>
+                            {x.applicable ? `${Math.round(x.satisfaction * 100)}% · ${x.points.toFixed(1)} pts` : 'nothing to score'} — {x.reason}
                           </span>
                         ))}
                       </div>
@@ -240,7 +250,7 @@ export function ScheduleView({ termId, scheduleId, rank, published, input, initi
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-slate-500">* carries an extra shift. Green = rule met, amber = partly, red = missed.</p>
+        <p className="mt-2 text-xs text-slate-500">* carries an extra shift. Comment colours: green = honoured, amber = partly, red = missed (hover for the AI's reason).</p>
       </section>
     </div>
   );

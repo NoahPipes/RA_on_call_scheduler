@@ -1,6 +1,5 @@
 'use server';
 
-import { createParserFromEnv } from '@ra/comments';
 import { checkSubmission, pickCounts } from '@ra/engine';
 import { revalidatePath } from 'next/cache';
 import type { Json } from '@/lib/database.types';
@@ -47,7 +46,7 @@ export async function saveSubmissionAction(termId: string, payload: SubmissionPa
     const ins = await db.from('preferences').insert(rows);
     if (ins.error) return { ok: false, message: ins.error.message, errors: [], submitted: false };
   }
-  const { data: existing } = await db.from('comments').select('text, parsed_at').eq('term_id', termId).eq('user_id', user.id).maybeSingle();
+  const { data: existing } = await db.from('comments').select('text').eq('term_id', termId).eq('user_id', user.id).maybeSingle();
   const commentChanged = (existing?.text ?? '') !== sub.comment;
   if (commentChanged) {
     const up = await db.from('comments').upsert({ term_id: termId, user_id: user.id, text: sub.comment });
@@ -56,30 +55,6 @@ export async function saveSubmissionAction(termId: string, payload: SubmissionPa
 
   const canSubmit = submit && check.errors.length === 0;
   await db.rpc('set_submitted', { t: termId, submitted: canSubmit });
-
-  // Turn the comment into suggested rules for the admin (never auto-approved).
-  if (canSubmit && sub.comment.trim() && (commentChanged || !existing?.parsed_at)) {
-    try {
-      const members = await loadMembers(admin, termId);
-      const parser = createParserFromEnv();
-      if (parser.name === 'llm') {
-        const res = await parser.parse({
-          comment: sub.comment,
-          authorId: user.id,
-          roster: members.map((m) => ({ id: m.id, firstName: m.firstName, lastName: m.lastName })),
-          termStart: term.start_date,
-          termEnd: term.end_date,
-        });
-        await admin
-          .from('comments')
-          .update({ parsed_rules: res.rules as unknown as Json, parse_issues: res.issues as unknown as Json, parsed_at: new Date().toISOString() })
-          .eq('term_id', termId)
-          .eq('user_id', user.id);
-      }
-    } catch (e) {
-      console.error('[comments] parsing failed', e);
-    }
-  }
 
   revalidatePath(`/terms/${termId}/preferences`);
   revalidatePath('/');

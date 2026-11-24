@@ -8,7 +8,7 @@ import { btnPrimary, btnSecondary, card, input as inputCls } from '@/components/
 import { saveGeneratorSettingsAction, saveRunAction } from '../run-actions';
 
 type Generator = TermSettings['generator'];
-type Props = { termId: string; baseInput: EngineInput; generator: Generator; status: string; unsubmitted: number; unapproved: number };
+type Props = { termId: string; baseInput: EngineInput; generator: Generator; status: string; unsubmitted: number; commentCount: number; aiScoring: boolean };
 
 const WEIGHT_LABELS: [keyof Generator['weights'], string][] = [
   ['topPick', 'Top pick granted (each)'],
@@ -25,7 +25,7 @@ const WEIGHT_LABELS: [keyof Generator['weights'], string][] = [
   ['ruleMissedBelow', 'Rule "missed" below'],
 ];
 
-export function GenerateRunner({ termId, baseInput, generator, status, unsubmitted, unapproved }: Props) {
+export function GenerateRunner({ termId, baseInput, generator, status, unsubmitted, commentCount, aiScoring }: Props) {
   const router = useRouter();
   const [gen, setGen] = useState<Generator>(generator);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1_000_000));
@@ -59,7 +59,7 @@ export function GenerateRunner({ termId, baseInput, generator, status, unsubmitt
         setRunning(false);
         return setMessage(`No valid schedule found in ${out.stats.runs} runs (${out.stats.failedRuns} failed). Try a bigger time budget, or loosen blackouts/locks.`);
       }
-      setMessage(`Found ${out.stats.poolSize} distinct schedules; saving the top ${out.schedules.length}…`);
+      setMessage(`Found ${out.stats.poolSize} distinct schedules; ${commentCount > 0 && aiScoring ? 'scoring comments with AI and ' : ''}saving the top ${out.schedules.length}…`);
       const res = await saveRunAction(termId, {
         input,
         durationMs: out.stats.durationMs,
@@ -69,7 +69,10 @@ export function GenerateRunner({ termId, baseInput, generator, status, unsubmitt
       });
       setRunning(false);
       if ('error' in res && res.error) setMessage(res.error);
-      else router.push(`/admin/terms/${termId}/results`);
+      else {
+        // The warning (if any) is shown on the Results page too, as a flag on each schedule.
+        router.push(`/admin/terms/${termId}/results`);
+      }
     };
     w.onerror = (err) => {
       setRunning(false);
@@ -88,11 +91,11 @@ export function GenerateRunner({ termId, baseInput, generator, status, unsubmitt
 
   return (
     <div className="space-y-4">
-      {(status === 'collecting' || unsubmitted > 0 || unapproved > 0) && (
+      {(status === 'collecting' || unsubmitted > 0 || (commentCount > 0 && !aiScoring)) && (
         <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
           {status === 'collecting' && <p>• RAs can still change their preferences. Set the status to “Generating” in Settings to lock them first.</p>}
           {unsubmitted > 0 && <p>• {unsubmitted} RA(s) haven&apos;t submitted. Their saved drafts (if any) are used as they are.</p>}
-          {unapproved > 0 && <p>• {unapproved} comment(s) aren&apos;t approved yet; their rules won&apos;t count.</p>}
+          {commentCount > 0 && !aiScoring && <p>• {commentCount} comment(s) won&apos;t be scored: no ANTHROPIC_API_KEY is set on the server.</p>}
         </div>
       )}
       <section className={card}>

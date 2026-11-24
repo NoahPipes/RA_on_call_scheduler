@@ -171,14 +171,14 @@ isOneToOne: false
                   ]
                 },"schedules": {
                   Row: {
-                    "assignments": NonNullable<Json>,"base_score": number,"comment_score": number,"id": string,"is_published": boolean,"per_ra_stats": NonNullable<Json>,"rank": number,"rule_results": NonNullable<Json>,"run_id": string,"term_id": string
+                    "assignments": NonNullable<Json>,"base_score": number,"comment_analysis": Json | null,"comment_score": number,"id": string,"is_published": boolean,"per_ra_stats": NonNullable<Json>,"rank": number,"rule_results": NonNullable<Json>,"run_id": string,"term_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assignments": NonNullable<Json>,"base_score": number,"comment_score"?: number,"id"?: string,"is_published"?: boolean,"per_ra_stats": NonNullable<Json>,"rank": number,"rule_results"?: NonNullable<Json>,"run_id": string,"term_id": string
+                    "assignments": NonNullable<Json>,"base_score": number,"comment_analysis"?: Json | null,"comment_score"?: number,"id"?: string,"is_published"?: boolean,"per_ra_stats": NonNullable<Json>,"rank": number,"rule_results"?: NonNullable<Json>,"run_id": string,"term_id": string
                   }
                   Update: {
-                    "assignments"?: NonNullable<Json>,"base_score"?: number,"comment_score"?: number,"id"?: string,"is_published"?: boolean,"per_ra_stats"?: NonNullable<Json>,"rank"?: number,"rule_results"?: NonNullable<Json>,"run_id"?: string,"term_id"?: string
+                    "assignments"?: NonNullable<Json>,"base_score"?: number,"comment_analysis"?: Json | null,"comment_score"?: number,"id"?: string,"is_published"?: boolean,"per_ra_stats"?: NonNullable<Json>,"rank"?: number,"rule_results"?: NonNullable<Json>,"run_id"?: string,"term_id"?: string
                   }
                   Relationships: [
                     {

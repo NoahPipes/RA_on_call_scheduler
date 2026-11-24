@@ -41,7 +41,8 @@ create it, and **Merge**. (Or ask me to open the pull request for you.)
 | `EMAIL_FROM` | `RA On-Call <oncall@mail.yourdomain.com>` | no |
 | `APP_URL` | your Vercel address, e.g. `https://ra-oncall.vercel.app` (fill in after step 5 if you don't know it yet) | no |
 | `APP_TIMEZONE` | `America/Chicago` | no |
-| `ANTHROPIC_API_KEY` | `sk-ant-…` (optional: AI comment parsing) | **yes** |
+| `ANTHROPIC_API_KEY` | `sk-ant-…` (optional: the AI scores RAs' comments against each schedule right after you generate; without it comments get 0 points) | **yes** |
+| `COMMENT_SCORER_MODEL` | optional; defaults to `claude-haiku-5-5` | no |
 
    Never add a `NEXT_PUBLIC_` prefix to the secret ones: anything with that
    prefix is sent to every browser.

@@ -1,5 +1,6 @@
 import type { Assignments, EngineInput } from '@ra/engine';
 import { notFound } from 'next/navigation';
+import type { CommentAnalysis } from '@/lib/comments/score';
 import { createClient } from '@/lib/supabase/server';
 import { loadTerm } from '@/lib/term/load';
 import { termSettingsOf } from '@/lib/term/settings';
@@ -8,12 +9,14 @@ import { ScheduleView } from './ScheduleView';
 async function loadSchedule(db: Awaited<ReturnType<typeof createClient>>, id: string) {
   const { data } = await db
     .from('schedules')
-    .select('id, rank, is_published, assignments, term_id, runs!inner(settings_snapshot)')
+    .select('id, rank, is_published, assignments, term_id, comment_score, comment_analysis, runs!inner(settings_snapshot)')
     .eq('id', id)
     .maybeSingle();
   if (!data) return null;
   const input = (data.runs.settings_snapshot as { input?: EngineInput }).input;
-  return input ? { id: data.id, rank: data.rank, published: data.is_published, termId: data.term_id, assignments: data.assignments as Assignments, input } : null;
+  return input
+    ? { id: data.id, rank: data.rank, published: data.is_published, termId: data.term_id, assignments: data.assignments as Assignments, input, commentScore: data.comment_score, analysis: (data.comment_analysis ?? null) as CommentAnalysis | null }
+    : null;
 }
 
 export default async function SchedulePage({ params, searchParams }: { params: Promise<{ termId: string; scheduleId: string }>; searchParams: Promise<{ compare?: string; view?: string }> }) {
@@ -35,7 +38,9 @@ export default async function SchedulePage({ params, searchParams }: { params: P
       published={s.published}
       input={s.input}
       initial={s.assignments}
-      compare={other ? { id: other.id, rank: other.rank, assignments: other.assignments } : null}
+      commentScore={s.commentScore}
+      analysis={s.analysis}
+      compare={other ? { id: other.id, rank: other.rank, assignments: other.assignments, commentScore: other.commentScore, analysis: other.analysis } : null}
       fullNames={fullNames}
       initialView={view === 'ra' ? 'ra' : 'calendar'}
       finalsShiftHours={finalsShiftHours}
