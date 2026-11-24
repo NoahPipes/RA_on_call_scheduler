@@ -78,10 +78,11 @@ describe('LLM parser', () => {
     ]);
 
     const params = parse.mock.calls[0]![0] as Record<string, any>;
-    expect(params.model).toBe('claude-opus-5-5');
+    expect(params.model).toBe('claude-haiku-5-5');
     expect(params.system).toBe(PARSER_SYSTEM_PROMPT);
-    expect(params.betas).toEqual(['server-side-fallback-2026-07-01']);
-    expect(params.fallbacks).toBe('default');
+    // Haiku has no server-side refusal fallback, so none is requested.
+    expect(params.betas).toBeUndefined();
+    expect(params.fallbacks).toBeUndefined();
     expect(params.output_config.effort).toBe('low');
     expect(params.output_config.format).toBeDefined();
     const user = params.messages[0].content as string;

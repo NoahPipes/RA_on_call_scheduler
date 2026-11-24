@@ -7,17 +7,21 @@ into structured rules for the admin to review (spec §6.2).
   structured (schema-checked) JSON output. Every suggested rule is then
   validated by plain code (`validateRule` in the engine): unknown rule types,
   names not on the roster, or dates outside the term become `note_only`, with
-  the reason shown to the admin. The AI never scores or ranks schedules.
+  the reason shown to the admin. (The web app no longer uses this: it scores
+  comments directly with `createLlmScorer`, below. The sandbox CLI still does.)
 - **`noneParser`**: no AI. The Comments page opens with empty rules and the
   admin builds them with dropdowns.
 - **`createParserFromEnv()`**: picks the AI parser if `ANTHROPIC_API_KEY` is set,
   otherwise the no-AI parser.
 
-Model: `claude-opus-5-5` at low effort (override with the `COMMENT_PARSER_MODEL`
-environment variable). Server-side refusal fallback is turned on: if the model
-declines a request, the API retries on a fallback model in the same call. If
-anything still fails (no network, bad key, refusal), the comment is kept as a
-note and the admin adds rules by hand; parsing never blocks a submission.
+Model: `claude-haiku-5-5` at low effort (override with the `COMMENT_PARSER_MODEL`
+environment variable). If anything fails (no network, bad key, refusal), the
+comment is kept as a note; parsing never blocks anything.
+
+- **`createLlmScorer()` / `createScorerFromEnv()`**: what the web app uses. After
+  generation, `claude-haiku-5-5` (override with `COMMENT_SCORER_MODEL`) reads each
+  shortlisted schedule as 0/1 strings per RA and scores every comment 0–100 with
+  an importance of 1–3 and a one-line reason; plain code turns that into points.
 
 > **Never import this package from browser code.** It reads the API key from
 > the server environment and throws if it is loaded in a browser.

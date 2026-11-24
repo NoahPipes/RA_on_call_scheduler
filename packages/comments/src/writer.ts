@@ -18,8 +18,6 @@ export function createLlmCommentWriter(opts: { client?: Anthropic; model?: strin
       const response = await client.beta.messages.create({
         model,
         max_tokens: 16000,
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
         output_config: { effort: 'low' },
         system: WRITER_PROMPT,
         messages: [{ role: 'user', content: `Author: ${authorName}\nComment: ${comment}` }],

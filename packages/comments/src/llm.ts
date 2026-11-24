@@ -12,7 +12,7 @@ import { PARSER_SYSTEM_PROMPT, parserUserMessage } from './prompt';
 import { LlmOutputSchema } from './schema';
 import type { CommentParser, ParseRequest, ParseResult } from './types';
 
-export const DEFAULT_PARSER_MODEL = 'claude-opus-5-5';
+export const DEFAULT_PARSER_MODEL = 'claude-haiku-5-5';
 
 export type LlmParserOptions = {
   /** Defaults to `new Anthropic()`, which reads ANTHROPIC_API_KEY from the server environment. */
@@ -41,9 +41,6 @@ export function createLlmParser(opts: LlmParserOptions = {}): CommentParser {
         const response = await client.beta.messages.parse({
           model,
           max_tokens: 16000,
-          // If the model declines, the API retries on a fallback model in the same call.
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
           output_config: { effort, format: betaZodOutputFormat(LlmOutputSchema) },
           system: PARSER_SYSTEM_PROMPT,
           messages: [
