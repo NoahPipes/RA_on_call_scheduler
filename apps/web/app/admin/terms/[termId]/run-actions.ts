@@ -4,7 +4,7 @@ import type { Assignments, EngineInput, EngineSettings } from '@ra/engine';
 import { revalidatePath } from 'next/cache';
 import type { Json } from '@/lib/database.types';
 import { requireAdmin } from '@/lib/auth/current';
-import { scoreComments, scoringSummary } from '@/lib/comments/score';
+import { scoreComments } from '@/lib/comments/score';
 import { summarize } from '@/lib/schedule/summary';
 import { createClient } from '@/lib/supabase/server';
 import { loadTerm } from '@/lib/term/load';
@@ -38,13 +38,9 @@ export async function saveRunAction(termId: string, upload: RunUpload) {
   const { input } = upload;
   const scored = upload.schedules.map((s) => ({ s, sum: summarize(input, s.assignments) }));
   if (scored.some((x) => x.sum.violations.length > 0)) return { error: 'A schedule failed validation on the server; it was not saved.' };
-  // The shortlist comes from the generator ordered by base score. The AI then scores every
-  // schedule's comments, and the final order is base + comment points (ties keep base order).
-  const byBase = [...scored].sort((a, b) => b.sum.baseScore - a.sum.baseScore);
-  const baseRank = new Map(byBase.map((x, i) => [x, i + 1]));
-  const ai = await scoreComments(db, termId, input, scored.map((x) => x.s.assignments));
-  const withAi = scored.map((x, i) => ({ ...x, ai: ai[i]! }));
-  withAi.sort((a, b) => b.sum.baseScore + b.ai.commentScore - (a.sum.baseScore + a.ai.commentScore) || baseRank.get(a)! - baseRank.get(b)!);
+  // Saved in base-score order. The AI then scores each schedule's comments one at a time from the
+  // browser (so the admin sees progress and several run in parallel), and rerankRunAction re-orders.
+  scored.sort((a, b) => b.sum.baseScore - a.sum.baseScore);
   const { data: run, error } = await db
     .from('runs')
     .insert({
@@ -59,23 +55,24 @@ export async function saveRunAction(termId: string, upload: RunUpload) {
     .select('id')
     .single();
   if (error || !run) return { error: error?.message ?? 'Could not save the run.' };
-  const rows = withAi.map(({ s, sum, ai: r }, i) => ({
+  const rows = scored.map(({ s, sum }, i) => ({
     run_id: run.id,
     term_id: termId,
     rank: i + 1,
     base_score: sum.baseScore,
-    comment_score: r.commentScore,
+    comment_score: 0,
     assignments: j(s.assignments),
     per_ra_stats: j(sum.perRa),
     rule_results: j([]),
-    comment_analysis: j(r.analysis),
   }));
+  let scheduleIds: string[] = [];
   if (rows.length) {
-    const ins = await db.from('schedules').insert(rows);
+    const ins = await db.from('schedules').insert(rows).select('id');
     if (ins.error) return { error: ins.error.message };
+    scheduleIds = (ins.data ?? []).map((x) => x.id);
   }
   revalidatePath(`/admin/terms/${termId}`, 'layout');
-  return { ok: true, runId: run.id, warning: scoringSummary(ai) ?? undefined };
+  return { ok: true, runId: run.id, scheduleIds };
 }
 
 // ---------------------------------------------------------------- schedules
@@ -121,27 +118,21 @@ export async function saveEditsAction(scheduleId: string, assignments: Assignmen
   return { ok: true, id: scheduleId, warnings: sum.violations.map((v) => v.message), warning };
 }
 
-/** Score every schedule of a run again (after RAs changed comments, or when the first attempt failed), then re-rank. */
-export async function rescoreRunAction(runId: string) {
+/** Put a run's schedules in order of base + comment points (ties keep the old order). Returns how many have no AI score. */
+export async function rerankRunAction(runId: string) {
   await requireAdmin();
   const db = await createClient();
-  const { data: run } = await db.from('runs').select('id, term_id, settings_snapshot').eq('id', runId).maybeSingle();
-  const input = (run?.settings_snapshot as { input?: EngineInput } | null)?.input;
-  if (!run || !input) return { error: 'Run not found.' };
-  const { data: rows } = await db.from('schedules').select('id, rank, base_score, assignments').eq('run_id', runId);
+  const { data: rows } = await db.from('schedules').select('id, term_id, rank, base_score, comment_score, comment_analysis').eq('run_id', runId);
   if (!rows?.length) return { error: 'This run has no schedules.' };
-  const ai = await scoreComments(db, run.term_id, input, rows.map((x) => x.assignments as Assignments));
-  const failed = ai.filter((a) => a.analysis.status !== 'scored');
-  if (failed.length === ai.length) return { error: `Comments could not be scored (${failed[0]!.analysis.error ?? 'unknown reason'}). Nothing was changed.` };
-  const next = rows.map((row, i) => ({ row, ai: ai[i]! }));
-  next.sort((a, b) => b.row.base_score + b.ai.commentScore - (a.row.base_score + a.ai.commentScore) || a.row.rank - b.row.rank);
-  for (const [i, { row, ai: r }] of next.entries()) {
-    const patch = r.analysis.status === 'scored' ? { comment_score: r.commentScore, comment_analysis: j(r.analysis), rank: i + 1 } : { rank: i + 1 };
-    const { error } = await db.from('schedules').update(patch).eq('id', row.id);
+  const next = [...rows].sort((a, b) => b.base_score + b.comment_score - (a.base_score + a.comment_score) || a.rank - b.rank);
+  for (const [i, row] of next.entries()) {
+    if (row.rank === i + 1) continue;
+    const { error } = await db.from('schedules').update({ rank: i + 1 }).eq('id', row.id);
     if (error) return { error: error.message };
   }
-  revalidatePath(`/admin/terms/${run.term_id}`, 'layout');
-  return { ok: true, warning: scoringSummary(ai) ?? undefined };
+  const unscored = rows.filter((r) => (r.comment_analysis as { status?: string } | null)?.status !== 'scored').length;
+  revalidatePath(`/admin/terms/${rows[0]!.term_id}`, 'layout');
+  return { ok: true, unscored, total: rows.length };
 }
 
 export async function publishAction(scheduleId: string, publish: boolean) {

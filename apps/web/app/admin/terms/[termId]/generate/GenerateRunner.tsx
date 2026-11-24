@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LiveStats } from '@/components/LiveStats';
 import { btnPrimary, btnSecondary, card, input as inputCls } from '@/components/ui';
-import { saveGeneratorSettingsAction, saveRunAction } from '../run-actions';
+import { scoreSchedulesInBrowser } from '@/lib/comments/score-client';
+import { rerankRunAction, saveGeneratorSettingsAction, saveRunAction } from '../run-actions';
 
 type Generator = TermSettings['generator'];
 type Props = { termId: string; baseInput: EngineInput; generator: Generator; status: string; unsubmitted: number; commentCount: number; aiScoring: boolean };
@@ -59,7 +60,7 @@ export function GenerateRunner({ termId, baseInput, generator, status, unsubmitt
         setRunning(false);
         return setMessage(`No valid schedule found in ${out.stats.runs} runs (${out.stats.failedRuns} failed). Try a bigger time budget, or loosen blackouts/locks.`);
       }
-      setMessage(`Found ${out.stats.poolSize} distinct schedules; ${commentCount > 0 && aiScoring ? 'scoring comments with AI and ' : ''}saving the top ${out.schedules.length}…`);
+      setMessage(`Found ${out.stats.poolSize} distinct schedules; saving the top ${out.schedules.length}…`);
       const res = await saveRunAction(termId, {
         input,
         durationMs: out.stats.durationMs,
@@ -67,12 +68,24 @@ export function GenerateRunner({ termId, baseInput, generator, status, unsubmitt
         feasibility: out.feasibility,
         schedules: out.schedules.map((s) => ({ assignments: s.assignments })),
       });
-      setRunning(false);
-      if ('error' in res && res.error) setMessage(res.error);
-      else {
-        // The warning (if any) is shown on the Results page too, as a flag on each schedule.
-        router.push(`/admin/terms/${termId}/results`);
+      if ('error' in res && res.error) {
+        setRunning(false);
+        return setMessage(res.error);
       }
+      if ('runId' in res && res.runId && commentCount > 0 && aiScoring) {
+        // The AI scores each schedule's comments, several at a time; the order then follows base + comment points.
+        const total = res.scheduleIds?.length ?? 0;
+        setMessage(`Scoring comments with AI: 0 of ${total}…`);
+        const r = await scoreSchedulesInBrowser(termId, res.scheduleIds ?? [], (p) => setMessage(`Scoring comments with AI: ${p.done} of ${p.total}…${p.failed ? ` (${p.failed} failed)` : ''}`));
+        await rerankRunAction(res.runId);
+        if (r.failed > 0) {
+          setRunning(false);
+          setMessage(`Saved, but comments could not be scored for ${r.failed} of ${total} schedules (${r.firstError ?? 'unknown reason'}). Open Results and use “Re-score comments with AI” to retry.`);
+          return;
+        }
+      }
+      setRunning(false);
+      router.push(`/admin/terms/${termId}/results`);
     };
     w.onerror = (err) => {
       setRunning(false);

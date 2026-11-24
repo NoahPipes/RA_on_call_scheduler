@@ -4,9 +4,6 @@ import { loadEngineMembers, loadOverrides, loadTerm } from '@/lib/term/load';
 import { buildEngineInput, termSettingsOf } from '@/lib/term/settings';
 import { GenerateRunner } from './GenerateRunner';
 
-// Saving a run also has the AI score every shortlisted schedule's comments, which can take a minute or two.
-export const maxDuration = 300;
-
 export default async function GeneratePage({ params }: { params: Promise<{ termId: string }> }) {
   const { termId } = await params;
   const db = await createClient();

@@ -59,11 +59,3 @@ export async function scoreComments(db: Db, termId: string, input: EngineInput, 
     return unavailable('failed', 'Comment scoring hit an unexpected error.');
   }
 }
-
-/** One line for the admin about how scoring went across a set of results. */
-export function scoringSummary(results: ScheduleCommentResult[]): string | null {
-  const failed = results.filter((r) => r.analysis.status !== 'scored');
-  if (failed.length === 0) return null;
-  const why = failed[0]!.analysis.error ?? 'unknown reason';
-  return `Comments could not be scored for ${failed.length} of ${results.length} schedules (${why}). They are ranked by base score; use “Re-score comments” on the Results page to retry.`;
-}

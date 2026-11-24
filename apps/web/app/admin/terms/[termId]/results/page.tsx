@@ -6,8 +6,6 @@ import type { CommentAnalysis } from '@/lib/comments/score';
 import { createClient } from '@/lib/supabase/server';
 import { RescoreButton } from './RescoreButton';
 
-// Re-scoring asks the AI about every schedule in the run.
-export const maxDuration = 300;
 
 export default async function ResultsPage({ params }: { params: Promise<{ termId: string }> }) {
   const { termId } = await params;
@@ -39,7 +37,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ termId
               {(run.feasibility_report as { runs?: number } | null)?.runs ?? '?'} attempts in {((run.duration_ms ?? 0) / 1000).toFixed(0)} s · seed {run.seed} ·
               {' '}{list.length} shortlisted
             </p>
-            <RescoreButton runId={run.id} />
+            <RescoreButton termId={termId} runId={run.id} scheduleIds={list.map((x) => x.id)} />
             <div className="-mx-5 mt-3 overflow-x-auto px-5">
               <table className="w-full min-w-[640px] text-sm">
                 <thead className="text-left text-slate-500">
