@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { LiveStats } from '@/components/LiveStats';
 import { btnPrimary, btnSecondary, card, input as inputCls } from '@/components/ui';
 import { scoreSchedulesInBrowser } from '@/lib/comments/score-client';
-import { rerankRunAction, saveGeneratorSettingsAction, saveRunAction } from '../run-actions';
+import { freshEngineInputAction, rerankRunAction, saveGeneratorSettingsAction, saveRunAction } from '../run-actions';
 
 type Generator = TermSettings['generator'];
 type Props = { termId: string; baseInput: EngineInput; generator: Generator; status: string; unsubmitted: number; commentCount: number; aiScoring: boolean };
@@ -26,8 +26,10 @@ const WEIGHT_LABELS: [keyof Generator['weights'], string][] = [
   ['ruleMissedBelow', 'Rule "missed" below'],
 ];
 
-export function GenerateRunner({ termId, baseInput, generator, status, unsubmitted, commentCount, aiScoring }: Props) {
+export function GenerateRunner({ termId, baseInput: initialInput, generator, status, unsubmitted, commentCount, aiScoring }: Props) {
   const router = useRouter();
+  // Refreshed from the server each time Generate is clicked, so late submissions are included.
+  const [baseInput, setBaseInput] = useState<EngineInput>(initialInput);
   const [gen, setGen] = useState<Generator>(generator);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1_000_000));
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -42,10 +44,22 @@ export function GenerateRunner({ termId, baseInput, generator, status, unsubmitt
   );
   const check = useMemo(() => preflight(input), [input]);
 
-  const run = () => {
-    setMessage(null);
+  const run = async () => {
+    setMessage('Loading everyone\'s latest preferences…');
     setRunning(true);
     setProgress(null);
+    const fresh = await freshEngineInputAction(termId);
+    if ('error' in fresh) {
+      setRunning(false);
+      return setMessage(fresh.error);
+    }
+    setBaseInput(fresh.input);
+    const input: EngineInput = { ...fresh.input, settings: { ...fresh.input.settings, ...gen, seed } };
+    if (!preflight(input).ok) {
+      setRunning(false);
+      return setMessage('The latest preferences fail the pre-flight check; see the problems above.');
+    }
+    setMessage(null);
     const w = new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' });
     worker.current = w;
     w.onmessage = async (e: MessageEvent<{ type: 'progress'; progress: Progress } | { type: 'done'; output: EngineOutput }>) => {
@@ -72,6 +86,7 @@ export function GenerateRunner({ termId, baseInput, generator, status, unsubmitt
         setRunning(false);
         return setMessage(res.error);
       }
+      const changed = 'changed' in res ? (res.changed ?? []) : [];
       if ('runId' in res && res.runId && commentCount > 0 && aiScoring) {
         // The AI scores each schedule's comments, several at a time; the order then follows base + comment points.
         const total = res.scheduleIds?.length ?? 0;
@@ -85,6 +100,10 @@ export function GenerateRunner({ termId, baseInput, generator, status, unsubmitt
         }
       }
       setRunning(false);
+      if (changed.length) {
+        setMessage(`Saved, but ${changed.join(', ')} changed their preferences while this run was going, so it used their older ones. Run again to include the changes.`);
+        return;
+      }
       router.push(`/admin/terms/${termId}/results`);
     };
     w.onerror = (err) => {

@@ -7,8 +7,8 @@ import { requireAdmin } from '@/lib/auth/current';
 import { scoreComments } from '@/lib/comments/score';
 import { summarize } from '@/lib/schedule/summary';
 import { createClient } from '@/lib/supabase/server';
-import { loadTerm } from '@/lib/term/load';
-import { settingsToJson, termSettingsOf } from '@/lib/term/settings';
+import { loadEngineMembers, loadOverrides, loadTerm } from '@/lib/term/load';
+import { buildEngineInput, settingsToJson, termSettingsOf } from '@/lib/term/settings';
 
 const j = (v: unknown) => JSON.parse(JSON.stringify(v ?? null)) as NonNullable<Json>;
 
@@ -21,6 +21,33 @@ export async function saveGeneratorSettingsAction(termId: string, generator: Omi
   const s = termSettingsOf(term);
   const { error } = await db.from('terms').update({ settings: settingsToJson({ ...s, generator }) }).eq('id', termId);
   return error ? { error: error.message } : { ok: true };
+}
+
+/**
+ * Everyone's preferences as they are right now. The Generate button calls this just before it starts,
+ * so a submission made after the page was opened is never left out of a run.
+ */
+export async function freshEngineInputAction(termId: string): Promise<{ input: EngineInput } | { error: string }> {
+  await requireAdmin();
+  const db = await createClient();
+  const term = await loadTerm(db, termId);
+  if (!term) return { error: 'Term not found.' };
+  const [overrides, members] = await Promise.all([loadOverrides(db, termId), loadEngineMembers(db, termId)]);
+  return { input: buildEngineInput(term, overrides, members, 1) };
+}
+
+/** Names of RAs whose preferences (or membership) differ between a run's input and the database now. */
+async function changedSince(db: Awaited<ReturnType<typeof createClient>>, termId: string, input: EngineInput): Promise<string[]> {
+  const now = await loadEngineMembers(db, termId);
+  const key = (r: { top: string[]; backup: string[]; blackout: string[] }) => JSON.stringify([[...r.top].sort(), [...r.backup].sort(), [...r.blackout].sort()]);
+  const was = new Map(input.ras.map((r) => [r.id, r]));
+  const out: string[] = [];
+  for (const m of now) {
+    const r = was.get(m.id);
+    if (!r || key(r) !== key(m)) out.push(m.name);
+  }
+  for (const r of input.ras) if (!now.some((m) => m.id === r.id)) out.push(r.name);
+  return out;
 }
 
 export type RunUpload = {
@@ -72,7 +99,9 @@ export async function saveRunAction(termId: string, upload: RunUpload) {
     scheduleIds = (ins.data ?? []).map((x) => x.id);
   }
   revalidatePath(`/admin/terms/${termId}`, 'layout');
-  return { ok: true, runId: run.id, scheduleIds };
+  // Preferences can still change while a run is going (the term may still be collecting).
+  const changed = await changedSince(db, termId, input);
+  return { ok: true, runId: run.id, scheduleIds, changed };
 }
 
 // ---------------------------------------------------------------- schedules
