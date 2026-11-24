@@ -26,6 +26,13 @@ const WEIGHT_LABELS: [keyof Generator['weights'], string][] = [
   ['ruleMissedBelow', 'Rule "missed" below'],
 ];
 
+/**
+ * "Maximize picks": weights that favour top picks and backups over everything else (a bigger reward for
+ * each, a harsher penalty for neutral nights, a weak fairness penalty, no spacing or clumping penalties).
+ * In tests this moved the totals by only a pick or two: the real limit is how many RAs ask for the same nights.
+ */
+const MAXIMIZE_PICKS: Partial<Generator['weights']> = { topPick: 20, backup: 6, neutral: -4, fairness: -1, tightSpacing: 0, clumping: 0 };
+
 export function GenerateRunner({ termId, baseInput: initialInput, generator, status, unsubmitted, commentCount, aiScoring }: Props) {
   const router = useRouter();
   // Refreshed from the server each time Generate is clicked, so late submissions are included.
@@ -160,6 +167,28 @@ export function GenerateRunner({ termId, baseInput: initialInput, generator, sta
             {numField('Min. share of nights that must differ', gen.diversityMinFraction, (n) => setGen({ ...gen, diversityMinFraction: n }), 0.01)}
             {numField('Moves without improvement before stopping', gen.localSearch.maxNoImprove, (n) => setGen({ ...gen, localSearch: { ...gen.localSearch, maxNoImprove: n } }))}
             {numField('Backtracking depth', gen.construction.backtrackLimit, (n) => setGen({ ...gen, construction: { ...gen.construction, backtrackLimit: n } }))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className={btnSecondary}
+              onClick={() => {
+                setGen({ ...gen, weights: { ...gen.weights, ...MAXIMIZE_PICKS } });
+                setMessage('Preset applied: top picks ×20, backups ×6, neutral −4, fairness −1, no spacing or clumping penalties. Fairness is now weak, so a few RAs may get noticeably fewer top picks than others. Not saved until you press “Save as term defaults”.');
+              }}
+            >
+              Preset: maximize top picks &amp; backups
+            </button>
+            <button
+              type="button"
+              className={btnSecondary}
+              onClick={() => {
+                setGen({ ...gen, weights: { ...gen.weights, ...generator.weights } });
+                setMessage('Weights reset to this term’s saved defaults.');
+              }}
+            >
+              Reset weights to saved defaults
+            </button>
           </div>
           <button
             type="button"
