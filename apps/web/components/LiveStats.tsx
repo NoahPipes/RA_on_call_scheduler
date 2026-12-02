@@ -56,7 +56,7 @@ export function LiveStats({ progress }: { progress: Progress }) {
         <Tile
           title="Best score so far"
           big={fmt(live.bestTotal)}
-          small={live.rulesTotal > 0 ? `base ${fmt(live.bestBase)} + comments ${fmt(live.bestComment)}` : `base score (no comment rules)`}
+          small={live.rulesTotal > 0 ? `base ${fmt(live.bestBase)} + comments ${fmt(live.bestComment)}` : `base score; comments are scored after the run`}
         />
         <Tile
           title="Schedules found"
@@ -64,7 +64,7 @@ export function LiveStats({ progress }: { progress: Progress }) {
           small={`${progress.accepted} kept as distinct · ${progress.rejected} too similar${progress.failedRuns ? ` · ${progress.failedRuns} runs failed` : ''}`}
         />
         <Tile title="Top picks in the best" big={pct(live.topPct)} small={`${live.topsGranted} of ${live.shifts} shifts · fewest for any RA: ${live.minTops}`} />
-        <Tile title="Backups / neutral" big={`${live.backups} / ${live.neutrals}`} small={live.rulesTotal > 0 ? `comment rules met: ${live.rulesMet} of ${live.rulesTotal}` : 'no comment rules'} />
+        <Tile title="Backups / neutral" big={`${live.backups} / ${live.neutrals}`} small={live.rulesTotal > 0 ? `comment rules met: ${live.rulesMet} of ${live.rulesTotal}` : 'comments are scored after the run'} />
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <Sparkline history={live.history} />
@@ -73,7 +73,9 @@ export function LiveStats({ progress }: { progress: Progress }) {
             <b>Spread of kept schedules</b> (base score): worst {fmt(live.poolMin)} · median {fmt(live.poolMedian)} · best {fmt(live.poolMax)}
           </p>
           <p className="mt-1">
-            {progress.runs} runs in {secs.toFixed(0)} s ({secs > 0 ? (progress.runs / secs).toFixed(1) : '–'} per second). The best score is taken from the top {live.shortlistSize} schedules by base score, re-ranked with comment points, which is the order the Results page uses.
+            {progress.runs} runs in {secs.toFixed(0)} s ({secs > 0 ? (progress.runs / secs).toFixed(1) : '–'} per second). {live.rulesTotal > 0
+              ? `The best score is taken from the top ${live.shortlistSize} schedules by base score, re-ranked with comment points, which is the order the Results page uses.`
+              : `The top ${live.shortlistSize} schedules by base score are kept; the AI then scores each one's comments and the Results page ranks them by base + comment points.`}
             {live.bestBaseInPool > live.bestBase + 0.5 && ` A different schedule has the higher base score (${fmt(live.bestBaseInPool)}) but fewer comment points.`}
           </p>
         </div>

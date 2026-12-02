@@ -60,12 +60,18 @@ export type LlmScorerOptions = {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
+/** Swap the model's internal RA codes ("RA07's shifts") for real names, so reasons read naturally. */
+export function nameCodes(text: string, codeToName: Map<string, string>): string {
+  return text.replace(/\bRA(\d{2})\b/g, (code) => codeToName.get(code) ?? code);
+}
+
 /** Turn the model's raw entries into validated items; reports which commenting RAs were not covered. */
 export function toItems(
   raw: { ra: string; applicable: boolean; satisfaction: number; importance: number; reason: string }[],
   codeToId: Map<string, string>,
   expected: string[],
   w: ScoreWeights,
+  codeToName: Map<string, string> = new Map(),
 ): { items: CommentScoreItem[]; missing: string[] } {
   const seen = new Set<string>();
   const items: CommentScoreItem[] = [];
@@ -78,7 +84,7 @@ export function toItems(
     const importance = clamp(Math.round(r.importance), 1, 3) as 1 | 2 | 3;
     const points = applicable ? satisfaction * importance * w.commentMultiplier : 0;
     const status: CommentStatus = !applicable ? 'not_applicable' : satisfaction >= w.ruleMetAt ? 'met' : satisfaction < w.ruleMissedBelow ? 'missed' : 'partial';
-    items.push({ raId, applicable, satisfaction, importance, points, status, reason: r.reason.trim().slice(0, 400) });
+    items.push({ raId, applicable, satisfaction, importance, points, status, reason: nameCodes(r.reason.trim(), codeToName).slice(0, 400) });
   }
   return { items, missing: expected.filter((id) => !seen.has(id)) };
 }
@@ -106,6 +112,8 @@ export function createLlmScorer(opts: LlmScorerOptions = {}): CommentScorer {
         return { ok: true, items: [], commentScore: 0, met: 0, partial: 0, missed: 0, model, notes: [] };
       }
       const rendered = renderSchedule(req);
+      const nameById = new Map(req.ras.map((r) => [r.id, r.name]));
+      const codeToName = new Map([...rendered.codeToId].map(([code, id]) => [code, nameById.get(id) ?? code]));
       let lastProblem = 'no answer';
       for (let attempt = 1; attempt <= attempts; attempt++) {
         try {
@@ -121,7 +129,7 @@ export function createLlmScorer(opts: LlmScorerOptions = {}): CommentScorer {
             lastProblem = 'the answer could not be read';
             continue;
           }
-          const { items, missing } = toItems(response.parsed_output.scores, rendered.codeToId, expected, weights);
+          const { items, missing } = toItems(response.parsed_output.scores, rendered.codeToId, expected, weights, codeToName);
           if (missing.length && attempt < attempts) {
             lastProblem = `${missing.length} comment(s) were skipped`;
             continue;

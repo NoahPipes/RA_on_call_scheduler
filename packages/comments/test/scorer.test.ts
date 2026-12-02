@@ -72,6 +72,11 @@ describe('createLlmScorer', () => {
     expect(params.messages[0]!.content).toContain('10101101');
     expect(params.temperature).toBeUndefined();
   });
+  it('replaces RA codes in reasons with names', async () => {
+    const { client } = fakeClient(answer([{ ra: 'RA01', applicable: true, satisfaction: 50, importance: 1, reason: "Not right after RA02's shifts." }, { ra: 'RA02', applicable: false, satisfaction: 0, importance: 1, reason: 'n/a' }]));
+    const s = await createLlmScorer({ client }).score(req, W);
+    expect(s.ok && s.items[0]!.reason).toBe("Not right after Ben Bell's shifts.");
+  });
   it('clamps wild numbers and ignores unknown or duplicate RAs', async () => {
     const { client } = fakeClient(answer([
       { ra: 'RA01', applicable: true, satisfaction: 500, importance: 9, reason: 'x' },

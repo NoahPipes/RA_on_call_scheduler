@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "create-admin": "tsx scripts/create-admin.ts",
-    "db:types": "cd ../.. && supabase gen types typescript --local --schema public > apps/web/lib/database.types.ts"
+    "db:types": "cd ../.. && supabase gen types typescript --local --schema public > apps/web/lib/database.types.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

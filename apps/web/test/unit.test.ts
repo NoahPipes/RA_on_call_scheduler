@@ -5,7 +5,7 @@ import { parseRosterText } from '@/lib/roster/parse';
 
 describe('normalizeEmail', () => {
   it('trims and lower-cases', () => {
-    expect(normalizeEmail('  Noah.Pipes@UMsystem.EDU ')).toBe('noah.pipes@umsystem.edu');
+    expect(normalizeEmail('  Ada.Lovelace@Example.EDU ')).toBe('ada.lovelace@example.edu');
   });
   it('rejects non-emails', () => {
     for (const bad of ['', 'noah', 'noah@', '@x.edu', 'a b@x.edu', 'noah@x']) expect(normalizeEmail(bad)).toBeNull();

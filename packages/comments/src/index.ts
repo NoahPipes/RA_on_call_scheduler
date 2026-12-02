@@ -34,6 +34,7 @@ export {
   createScorerFromEnv,
   scoreMany,
   toItems,
+  nameCodes,
   summarizeItems,
   DEFAULT_SCORER_MODEL,
   type CommentScorer,

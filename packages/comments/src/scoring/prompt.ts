@@ -14,7 +14,7 @@ For every comment, decide how well THIS schedule gives that RA what the comment 
     90-100 = honoured fully
   Judge from the strings, not from the RA's tone. Count and check, for example whether every shift really is on a Thursday, really is after the break, really is not next to a particular person's shift. A comment with several wishes gets one overall score weighted by how much each wish matters to the RA.
 - "importance": 1, 2 or 3 from the wording: "if possible" or "would be nice" = 1, a plain "I prefer" = 2, "really need", "must" or "important" = 3.
-- "reason": one short sentence naming the evidence (night indices, weekdays, who is next to whom). Do not quote a comment back at length.
+- "reason": one short sentence naming the evidence (dates or weekdays, who is next to whom). Refer to RAs by their names, never by their codes, because the reason is shown to people who do not see the codes. Do not quote a comment back at length.
 
 Rules:
 - Score every comment that is listed, and only those. Never invent an RA or a night.

@@ -1,0 +1,597 @@
+{
+ "_about": "A fully simulated term (every RA is made up) used for the README screenshots and local demos. Comment reasons were written by Claude Haiku 5.5 during a real run of the app.",
+ "term": {
+  "name": "Spring 2027 (demo)",
+  "start_date": "2027-01-19",
+  "end_date": "2027-05-14",
+  "settings": {
+   "breaks": [
+    {
+     "end": "2027-04-03",
+     "name": "Spring recess",
+     "start": "2027-03-27"
+    }
+   ],
+   "generator": {
+    "maxRuns": 20000,
+    "poolMax": 500,
+    "weights": {
+     "backup": 6,
+     "neutral": -4,
+     "topPick": 20,
+     "clumping": 0,
+     "fairness": -25,
+     "ruleMetAt": 0.75,
+     "tightSpacing": 0,
+     "clumpMinShifts": 3,
+     "clumpWindowDays": 7,
+     "ruleMissedBelow": 0.25,
+     "tightSpacingDays": 2,
+     "commentMultiplier": 6
+    },
+    "localSearch": {
+     "maxMoves": 20000,
+     "coolingRate": 0.997,
+     "maxNoImprove": 2000,
+     "initialTemperature": 3
+    },
+    "construction": {
+     "noise": 0.35,
+     "quotaNoise": 2,
+     "weekendBump": 0.15,
+     "backtrackLimit": 20,
+     "eligibilityWeight": 2,
+     "topScarcityWeight": 1
+    },
+    "shortlistMin": 10,
+    "shortlistPct": 0.05,
+    "timeBudgetMs": 120000,
+    "diversityMinFraction": 0
+   },
+   "minGapDays": 2,
+   "shiftHours": "8pm–8am",
+   "blackoutMax": 20,
+   "blackoutMin": 10,
+   "backupsPerRa": "same_as_top",
+   "finalsRanges": [
+    {
+     "end": "2027-05-14",
+     "name": "Finals week",
+     "start": "2027-05-10"
+    }
+   ],
+   "weekendQuota": "auto",
+   "excludedDates": [],
+   "topPicksExtra": 0,
+   "extraShiftPins": [],
+   "defaultRequired": 1,
+   "weekendWeekdays": [
+    4,
+    5,
+    6
+   ],
+   "commentMaxLength": 500,
+   "finalsShiftHours": "5pm–8am"
+  }
+ },
+ "ras": [
+  {
+   "f": "Aaron",
+   "l": "Adams",
+   "top": "0123,0202,0205,0223,0226,0313,0501",
+   "backup": "0215,0304,0406,0420,0422,0506,0513",
+   "blackout": "0210,0211,0212,0213,0216,0227,0306,0312,0509,0510,0511",
+   "comment": "Earlier in the semester works best."
+  },
+  {
+   "f": "Chloe",
+   "l": "Lopez",
+   "top": "0120,0129,0213,0227,0417,0426,0504",
+   "backup": "0130,0202,0222,0306,0317,0422,0512",
+   "blackout": "0123,0228,0313,0318,0319,0320,0321,0322,0420,0508",
+   "comment": "I prefer Saturdays."
+  },
+  {
+   "f": "Diego",
+   "l": "Ibrahim",
+   "top": "0205,0208,0220,0306,0313,0318,0425",
+   "backup": "0120,0215,0304,0307,0311,0501,0508",
+   "blackout": "0123,0213,0218,0224,0225,0226,0326,0428,0429,0430",
+   "comment": "I like having my shifts right after Isaiah's. Also: not right next to Leah, please."
+  },
+  {
+   "f": "Ethan",
+   "l": "Garcia",
+   "top": "0220,0221,0225,0301,0408,0501,0505",
+   "backup": "0122,0303,0311,0318,0423,0508,0513",
+   "blackout": "0121,0201,0216,0217,0218,0227,0307,0308,0312,0321,0325,0411,0412,0413,0414,0415,0416,0417,0424,0502",
+   "comment": ""
+  },
+  {
+   "f": "Grace",
+   "l": "Nguyen",
+   "top": "0123,0206,0218,0227,0303,0312,0313",
+   "backup": "0128,0213,0320,0408,0415,0426,0506",
+   "blackout": "0129,0130,0131,0201,0202,0208,0209,0210,0214,0319,0322,0323,0427,0511,0512,0513,0514",
+   "comment": "I like having my shifts right after Zoe's."
+  },
+  {
+   "f": "Hannah",
+   "l": "Jensen",
+   "top": "0213,0217,0226,0227,0313,0314,0508",
+   "backup": "0129,0202,0219,0301,0304,0422,0502",
+   "blackout": "0123,0204,0221,0222,0223,0308,0317,0326,0418,0419,0420,0430",
+   "comment": ""
+  },
+  {
+   "f": "Isaiah",
+   "l": "Moore",
+   "top": "0314,0326,0415,0417,0423,0430,0513",
+   "backup": "0213,0219,0226,0325,0404,0405,0429",
+   "blackout": "0119,0120,0121,0122,0123,0210,0227,0303,0304,0305,0306,0307,0313,0408,0409,0410,0419,0509",
+   "comment": "I really need later shifts; my first month is packed with lab hours. Also: not right next to Mateo, please."
+  },
+  {
+   "f": "Jordan",
+   "l": "Chen",
+   "top": "0122,0123,0207,0213,0313,0317,0508",
+   "backup": "0119,0211,0220,0320,0414,0429,0509",
+   "blackout": "0203,0225,0226,0227,0228,0301,0306,0308,0421,0422,0423,0424,0425,0503",
+   "comment": "I really need later shifts; my first month is packed with lab hours."
+  },
+  {
+   "f": "Leah",
+   "l": "Hughes",
+   "top": "0122,0131,0204,0213,0409,0422,0504",
+   "backup": "0303,0304,0309,0317,0426,0506,0514",
+   "blackout": "0123,0227,0306,0325,0326,0404,0405,0406,0407,0412",
+   "comment": ""
+  },
+  {
+   "f": "Marcus",
+   "l": "Ellis",
+   "top": "0122,0123,0213,0315,0406,0506,0508",
+   "backup": "0212,0306,0319,0326,0404,0412,0503",
+   "blackout": "0124,0311,0322,0405,0425,0426,0427,0428,0429,0430",
+   "comment": "Later in the semester if possible."
+  },
+  {
+   "f": "Mateo",
+   "l": "Okafor",
+   "top": "0123,0218,0220,0325,0409,0507,0511",
+   "backup": "0127,0130,0205,0305,0307,0427,0429",
+   "blackout": "0208,0209,0210,0211,0213,0214,0225,0226,0227,0306,0311,0312,0313,0314,0315,0318,0411,0414,0425,0513",
+   "comment": "I have a car if anyone needs a ride for duty supplies."
+  },
+  {
+   "f": "Maya",
+   "l": "Brooks",
+   "top": "0312,0320,0326,0404,0427,0512,0514",
+   "backup": "0223,0225,0228,0304,0311,0417,0422",
+   "blackout": "0119,0123,0127,0219,0220,0221,0222,0315,0316,0317,0318,0319,0416,0501,0505,0506",
+   "comment": "Please spread mine out."
+  },
+  {
+   "f": "Omar",
+   "l": "Kim",
+   "top": "0126,0129,0226,0304,0306,0312,0326",
+   "backup": "0219,0227,0302,0313,0320,0411,0422",
+   "blackout": "0121,0122,0123,0124,0125,0211,0212,0213,0217,0311,0316,0325,0412,0420",
+   "comment": "I like having my shifts right after Sofia's."
+  },
+  {
+   "f": "Priya",
+   "l": "Diaz",
+   "top": "0201,0204,0213,0221,0227,0313,0417",
+   "backup": "0122,0212,0217,0326,0405,0422,0509",
+   "blackout": "0121,0126,0306,0309,0310,0311,0312,0318,0321,0411,0412,0413,0414,0415,0429,0430,0501,0512",
+   "comment": ""
+  },
+  {
+   "f": "Sofia",
+   "l": "Foster",
+   "top": "0123,0128,0213,0219,0308,0313,0326",
+   "backup": "0202,0204,0225,0306,0410,0422,0424",
+   "blackout": "0209,0210,0211,0212,0227,0304,0307,0309,0314,0315,0316,0317,0318,0322,0430,0513,0514",
+   "comment": "Please spread mine out."
+  },
+  {
+   "f": "Zoe",
+   "l": "Patel",
+   "top": "0123,0213,0311,0313,0326,0404,0425",
+   "backup": "0122,0209,0212,0217,0227,0407,0513",
+   "blackout": "0121,0306,0316,0317,0318,0319,0320,0502,0503,0504,0505",
+   "comment": "Please spread mine out."
+  }
+ ],
+ "run": {
+  "seed": 837550,
+  "durationMs": 120007,
+  "attempts": 15030
+ },
+ "schedules": [
+  {
+   "rank": 1,
+   "who": "71080e4caec18d03d2472f57f702e54e2d10a35db3c4cac2e83f4569d729b826eaff69f38bc947691b80583ef1ba76059139a5dcab6b",
+   "items": [
+    {
+     "ra": 0,
+     "satisfaction": 0.8,
+     "importance": 2,
+     "status": "met",
+     "reason": "Shifts at nights 2, 4, 14 and 26 fall early in the term, with only the last two shifts later."
+    },
+    {
+     "ra": 11,
+     "satisfaction": 0.75,
+     "importance": 2,
+     "status": "met",
+     "reason": "Seven shifts are spread across roughly nights 40 to 107 with gaps of about 7 to 14 nights."
+    },
+    {
+     "ra": 7,
+     "satisfaction": 0.1,
+     "importance": 3,
+     "status": "missed",
+     "reason": "Shifts at nights 0, 19, 23 and 25 fall inside the packed first month the RA asked to avoid."
+    },
+    {
+     "ra": 9,
+     "satisfaction": 0.75,
+     "importance": 1,
+     "status": "met",
+     "reason": "Shifts start around night 55 and cluster in the middle and later weeks, which mostly matches a later-semester wish."
+    },
+    {
+     "ra": 14,
+     "satisfaction": 0.55,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Shifts are spread over the term, but nights 27 and 30 are only three nights apart."
+    },
+    {
+     "ra": 2,
+     "satisfaction": 0.25,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Shifts do not sit right after RA07's shifts, and none appear adjacent to RA09's, so the Isaiah wish is mostly missed."
+    },
+    {
+     "ra": 12,
+     "satisfaction": 0.2,
+     "importance": 2,
+     "status": "missed",
+     "reason": "RA13's shifts at nights 7, 10, 41, 43 and 45 are not right after any of RA15's shifts (5, 9, 27, 30)."
+    },
+    {
+     "ra": 1,
+     "satisfaction": 0.2,
+     "importance": 2,
+     "status": "missed",
+     "reason": "Only night 11 is a Saturday; the shifts at nights 1 and 34 fall on a Wednesday and a Monday."
+    },
+    {
+     "ra": 6,
+     "satisfaction": 0.85,
+     "importance": 3,
+     "status": "met",
+     "reason": "No shifts in the first month (nights 0 to 30), first shift around night 54, and no adjacency to RA11 found."
+    },
+    {
+     "ra": 4,
+     "satisfaction": 0.15,
+     "importance": 2,
+     "status": "missed",
+     "reason": "RA05's shifts such as nights 6, 18 and 30 are not right after RA16's shifts at 21, 24 and 52."
+    },
+    {
+     "ra": 10,
+     "satisfaction": 0,
+     "importance": 1,
+     "status": "not_applicable",
+     "reason": "The comment is an offer of a car ride, not a wish about the schedule."
+    },
+    {
+     "ra": 15,
+     "satisfaction": 0.45,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Nights 21 and 24 are only three nights apart, so the spread request is only partly met."
+    }
+   ],
+   "expectedCommentScore": 61.8
+  },
+  {
+   "rank": 2,
+   "who": "7187925caec18d0cd0472f37d1b2854e2d106354b3c4ca2ae84fc5696729b4a2eaffd9f38ec96760d1e0e86bf1b476059839a5d5ab3b",
+   "items": [
+    {
+     "ra": 0,
+     "satisfaction": 0.8,
+     "importance": 2,
+     "status": "met",
+     "reason": "Shifts fall at roughly indices 14, 17 and 35 early in the term, with later ones sparser, so mostly honoured."
+    },
+    {
+     "ra": 11,
+     "satisfaction": 0.7,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Shifts at about 26, 41, 55 and then a few later, with gaps of about two weeks, so reasonably spread."
+    },
+    {
+     "ra": 7,
+     "satisfaction": 0.1,
+     "importance": 3,
+     "status": "missed",
+     "reason": "Shifts at indices 0, 3, 19 and 23 all fall in the first month, directly against the request for later shifts."
+    },
+    {
+     "ra": 9,
+     "satisfaction": 0.55,
+     "importance": 1,
+     "status": "partial",
+     "reason": "One early shift at index 4, but most later shifts fall in the second half of the term."
+    },
+    {
+     "ra": 14,
+     "satisfaction": 0.6,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Shifts are spread across the term at about 9, 31, 48, 56 and 64, though a couple of later ones sit close together."
+    },
+    {
+     "ra": 2,
+     "satisfaction": 0.15,
+     "importance": 2,
+     "status": "missed",
+     "reason": "Only one shift (index 58) directly follows an RA07 shift at 57; the rest do not follow Isaiah, and index 47 may clash with Leah."
+    },
+    {
+     "ra": 12,
+     "satisfaction": 0.2,
+     "importance": 2,
+     "status": "missed",
+     "reason": "Few of Omar's shifts directly follow a Sofia (RA15) shift, so the request for shifts right after Sofia is mostly unmet."
+    },
+    {
+     "ra": 1,
+     "satisfaction": 0.4,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Only about two of six shifts (indices 11 and 25) fall on Saturdays; others fall on Tuesday, Monday and other weekdays."
+    },
+    {
+     "ra": 6,
+     "satisfaction": 0.8,
+     "importance": 3,
+     "status": "met",
+     "reason": "No shifts in the first month, with shifts at 36, 55, 57, 77, 79, 87 and 94 later in the term, and none adjacent to Mateo."
+    },
+    {
+     "ra": 4,
+     "satisfaction": 0.1,
+     "importance": 2,
+     "status": "missed",
+     "reason": "Grace's shifts do not sit right after any Zoe (RA16) shift; the closest match is not adjacent to Zoe's nights."
+    },
+    {
+     "ra": 10,
+     "satisfaction": 0,
+     "importance": 1,
+     "status": "not_applicable",
+     "reason": "Comment is an offer of a ride, not a scheduling wish."
+    },
+    {
+     "ra": 15,
+     "satisfaction": 0.55,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Shifts at 21, 49, 64, 67 and 82 are reasonably spread, though 64 and 67 are only three nights apart."
+    }
+   ],
+   "expectedCommentScore": 61.5
+  },
+  {
+   "rank": 3,
+   "who": "710974acaec18d02d2472f57d520e54e2d10130db3c4cac2e83f45698729bc564affd9f38bc9e7681ae0683ef1b476059839a5d3ab6b",
+   "items": [
+    {
+     "ra": 0,
+     "satisfaction": 0.7,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Shifts start near index 2 and 14 and taper off, but several fall in the middle and later term (around 41 and beyond), so only partly early."
+    },
+    {
+     "ra": 11,
+     "satisfaction": 0.6,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Gaps of about 14 to 21 nights between shifts near 40, 61, 75, 92, but the last two shifts (106 and 107) are adjacent."
+    },
+    {
+     "ra": 7,
+     "satisfaction": 0.1,
+     "importance": 3,
+     "status": "missed",
+     "reason": "Shifts at indices 0, 4, 19 and 23 all fall in the first month, the opposite of the request for later shifts."
+    },
+    {
+     "ra": 9,
+     "satisfaction": 0.75,
+     "importance": 1,
+     "status": "met",
+     "reason": "Only an early shift at index 3, with the remaining shifts clustered in the later term around 55 to 99."
+    },
+    {
+     "ra": 14,
+     "satisfaction": 0.75,
+     "importance": 2,
+     "status": "met",
+     "reason": "Seven shifts spread across the term at roughly 9, 28, 31, 50, 77, 83 and 88, with no tight clusters."
+    },
+    {
+     "ra": 2,
+     "satisfaction": 0.2,
+     "importance": 2,
+     "status": "missed",
+     "reason": "RA03's shifts do not regularly fall the night after RA07's shifts (near 54, 63, 80, 86, 95, 107), so the wish to follow Isaiah is largely unmet."
+    },
+    {
+     "ra": 12,
+     "satisfaction": 0.4,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Only the shift at index 10 directly follows Sofia's shift at index 9; the other shifts do not follow hers."
+    },
+    {
+     "ra": 1,
+     "satisfaction": 0.25,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Shifts at indices 1, 11, 34 and 36 are mostly not Saturdays, so the Saturday preference is mostly unmet."
+    },
+    {
+     "ra": 6,
+     "satisfaction": 0.55,
+     "importance": 3,
+     "status": "partial",
+     "reason": "No shifts in the first month and later shifts as requested, but the shift at index 80 is directly next to RA11's shift near 79."
+    },
+    {
+     "ra": 4,
+     "satisfaction": 0.1,
+     "importance": 2,
+     "status": "missed",
+     "reason": "RA05's shifts (around 5, 18, 30, 42, 53, 64) do not directly follow RA16's shifts, so the wish to follow Zoe is unmet."
+    },
+    {
+     "ra": 10,
+     "satisfaction": 0,
+     "importance": 1,
+     "status": "not_applicable",
+     "reason": "The comment offers a ride and contains no scheduling wish."
+    },
+    {
+     "ra": 15,
+     "satisfaction": 0.7,
+     "importance": 2,
+     "status": "partial",
+     "reason": "Six shifts are fairly well spaced at about 21, 49, 64 and later, though two shifts sit adjacent near index 66 and 67."
+    }
+   ],
+   "expectedCommentScore": 60.6
+  }
+ ],
+ "nights": [
+  "2027-01-19",
+  "2027-01-20",
+  "2027-01-21",
+  "2027-01-22",
+  "2027-01-23",
+  "2027-01-24",
+  "2027-01-25",
+  "2027-01-26",
+  "2027-01-27",
+  "2027-01-28",
+  "2027-01-29",
+  "2027-01-30",
+  "2027-01-31",
+  "2027-02-01",
+  "2027-02-02",
+  "2027-02-03",
+  "2027-02-04",
+  "2027-02-05",
+  "2027-02-06",
+  "2027-02-07",
+  "2027-02-08",
+  "2027-02-09",
+  "2027-02-10",
+  "2027-02-11",
+  "2027-02-12",
+  "2027-02-13",
+  "2027-02-14",
+  "2027-02-15",
+  "2027-02-16",
+  "2027-02-17",
+  "2027-02-18",
+  "2027-02-19",
+  "2027-02-20",
+  "2027-02-21",
+  "2027-02-22",
+  "2027-02-23",
+  "2027-02-24",
+  "2027-02-25",
+  "2027-02-26",
+  "2027-02-27",
+  "2027-02-28",
+  "2027-03-01",
+  "2027-03-02",
+  "2027-03-03",
+  "2027-03-04",
+  "2027-03-05",
+  "2027-03-06",
+  "2027-03-07",
+  "2027-03-08",
+  "2027-03-09",
+  "2027-03-10",
+  "2027-03-11",
+  "2027-03-12",
+  "2027-03-13",
+  "2027-03-14",
+  "2027-03-15",
+  "2027-03-16",
+  "2027-03-17",
+  "2027-03-18",
+  "2027-03-19",
+  "2027-03-20",
+  "2027-03-21",
+  "2027-03-22",
+  "2027-03-23",
+  "2027-03-24",
+  "2027-03-25",
+  "2027-03-26",
+  "2027-04-04",
+  "2027-04-05",
+  "2027-04-06",
+  "2027-04-07",
+  "2027-04-08",
+  "2027-04-09",
+  "2027-04-10",
+  "2027-04-11",
+  "2027-04-12",
+  "2027-04-13",
+  "2027-04-14",
+  "2027-04-15",
+  "2027-04-16",
+  "2027-04-17",
+  "2027-04-18",
+  "2027-04-19",
+  "2027-04-20",
+  "2027-04-21",
+  "2027-04-22",
+  "2027-04-23",
+  "2027-04-24",
+  "2027-04-25",
+  "2027-04-26",
+  "2027-04-27",
+  "2027-04-28",
+  "2027-04-29",
+  "2027-04-30",
+  "2027-05-01",
+  "2027-05-02",
+  "2027-05-03",
+  "2027-05-04",
+  "2027-05-05",
+  "2027-05-06",
+  "2027-05-07",
+  "2027-05-08",
+  "2027-05-09",
+  "2027-05-10",
+  "2027-05-11",
+  "2027-05-12",
+  "2027-05-13",
+  "2027-05-14"
+ ]
+}
